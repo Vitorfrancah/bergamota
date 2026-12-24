@@ -1,0 +1,14 @@
+// Configuração pública do Firebase (não é senha; quem protege os dados são as regras do Firestore).
+window.BERGAMOTA_FIREBASE = {
+  apiKey: "AIzaSyA6TeToA_0zMmCt8tXxkT8Sz-fhsdYWj30",
+  authDomain: "bergamota-57b26.firebaseapp.com",
+  projectId: "bergamota-57b26",
+  storageBucket: "bergamota-57b26.firebasestorage.app",
+  messagingSenderId: "810827898467",
+  appId: "1:810827898467:web:6226c8f97b14c7203a6256"
+};
+// Contas Google que podem entrar. Precisa bater com firestore.rules.
+window.BERGAMOTA_EMAILS = [
+  "melofvitor@gmail.com",
+  "hjsvieira@gmail.com"
+];
