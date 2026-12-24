@@ -6,7 +6,7 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in [
           'melofvitor@gmail.com',
-          'hjsvieira@gmail.com'
+          'hjsvieira5@gmail.com'
         ];
     }
     match /{document=**} {

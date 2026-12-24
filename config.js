@@ -10,5 +10,5 @@ window.BERGAMOTA_FIREBASE = {
 // Contas Google que podem entrar. Precisa bater com firestore.rules.
 window.BERGAMOTA_EMAILS = [
   "melofvitor@gmail.com",
-  "hjsvieira@gmail.com"
+  "hjsvieira5@gmail.com"
 ];
