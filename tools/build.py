@@ -15,7 +15,7 @@ head_add='''<link rel="manifest" href="/manifest.json">
 <script src="/vendor/firebase-app-compat.js"></script>
 <script src="/vendor/firebase-auth-compat.js"></script>
 <script src="/vendor/firebase-firestore-compat.js"></script>
-<script src="/config.js"></script>
+<script src="/config.js?v=BUILDV"></script>
 '''
 s=s.replace(m.group(0),'<link rel="icon" type="image/png" href="/icon.png">\n'+head_add,1)
 s=re.sub(r'<meta name="claude:[^>]*>\n?','',s)
@@ -29,7 +29,7 @@ R=[
   if(u.demo){db=demoDb();user={id:async()=>'demo',me:async()=>({name:'Ana'})};myId='demo';demoBar()}
   else{db=firebase.firestore();user={id:async()=>u.uid,me:async()=>({name:u.displayName||''})};myId=u.uid}"""),
 ("const err=()=>{clearTimeout(timer);gate('Acesso negado','Sua conta não tem permissão para este caderno. Peça para o dono compartilhar com você com acesso de edição.','preoc')};",
- "const err=e=>{clearTimeout(timer2);console.error(e);gate('Acesso negado','A conta '+esc(u.email)+' não tem permissão para este caderno.','preoc');fbOut()};"),
+ "const err=e=>{clearTimeout(timer2);console.error(e);if(u.demo)return;lgScreen({deny:u.email})};"),
 ("const first=!ready.c;ready.c=true;clearTimeout(timer);","const first=!ready.c;ready.c=true;clearTimeout(timer2);"),
 ("""<p style="margin:0">O acesso é pelo login da conta Claude. Só quem o dono da página convidar com permissão de edição consegue abrir e ver os dados; quem entra vê tudo. Para convidar, use o botão Compartilhar da página no claude.ai.</p></section>""",
  """<p style="margin:0">Só entram as contas Google liberadas para o casal. Quem entra vê tudo.</p><p class="note" style="margin:10px 0 0">${fbUser?`Você está como <b>${esc(fbUser.email||'')}</b>. <button type="button" class="btn link" id="fbsair">Sair desta conta</button>`:'Você está na demonstração, com dados fictícios.'}</p></section>"""),
@@ -47,26 +47,53 @@ const demoGo=()=>{try{sessionStorage.setItem('bg-demo','1')}catch(_){}location.r
 const demoExit=()=>{try{sessionStorage.removeItem('bg-demo')}catch(_){}location.href=location.pathname};
 function demoBar(){const d=document.createElement('div');d.className='demobar';d.innerHTML='<span><b>Demonstração</b> com dados fictícios. O que você mudar fica só neste navegador.</span><span><button type="button" data-d="r">Recomeçar</button><button type="button" data-d="x">Sair</button></span>';
   d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='r'){demoDb().reset();location.reload()}else demoExit()});document.body.prepend(d)}
+const withT=(p,ms,v)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(v),ms))]);
+let lgBlink=null;
+function lgScreen(o={}){
+  const st={mood:o.deny?'preoc':'ok',ex:0,ey:0,tail:0,paw:0,sweat:!!o.deny};
+  const cat=m=>pxsvg(buildHead({...st,mood:m}).slice(0,37));
+  app.innerHTML=`<div class="lgx"><div class="lgsky"><div class="phills">${pxHillsC()}</div>
+    <div class="lgbrand"><img src="/icon.png" alt="" width="34" height="34"><b>Bergamota</b></div>
+    <p class="lgkick">Finanças do casal</p></div>
+   <div class="lgwrap"><div class="lgcat" aria-hidden="true"><span class="lgh">${cat(st.mood)}</span><span class="lgp">${pxsvg(buildPaws(st))}</span></div>
+   <div class="lgcard">
+    <h1>${o.deny?'Essa conta não tem acesso':'Entre no caderno de vocês'}</h1>
+    <p>${o.deny?'A conta <b>'+esc(o.deny)+'</b> não está liberada. Entre com a conta Google de vocês.':'As contas, o cartão e o cofre do casal, num lugar só.'}</p>
+    <button type="button" class="lgg" id="lgg"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>${o.deny?'Entrar com outra conta':'Entrar com Google'}</span></button>
+    <p class="lgerr" id="lgerr" ${o.err?'':'hidden'}>${esc(o.err||'')}</p>
+    <div class="lgor"><span>ou</span></div>
+    <button type="button" class="lgd" id="lgd">Ver demonstração</button>
+    <small class="lgsm">Dados fictícios, sem precisar de conta.</small>
+   </div></div></div>`;
+  clearInterval(lgBlink);lgBlink=setInterval(()=>{const h=document.querySelector('.lgh');if(!h){clearInterval(lgBlink);return}if(reduce)return;h.innerHTML=cat('piscar');setTimeout(()=>{const h2=document.querySelector('.lgh');if(h2)h2.innerHTML=cat(st.mood)},160)},3600);
+  document.getElementById('lgd').onclick=demoGo;
+  document.getElementById('lgg').onclick=async()=>{const btn=document.getElementById('lgg');btn.disabled=true;
+    try{if(o.deny)await firebase.auth().signOut();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+      await firebase.auth().signInWithPopup(p);location.reload()}
+    catch(e){btn.disabled=false;const c=e&&e.code||'';
+      if(/popup-blocked|operation-not-supported/.test(c)){const p=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithRedirect(p);return}
+      if(/popup-closed|cancelled-popup/.test(c))return;
+      const t=document.getElementById('lgerr');t.hidden=false;t.textContent=c==='auth/unauthorized-domain'?'Este endereço ainda não está liberado no Firebase.':'Não deu para entrar. Tente de novo. ('+(c||e.message)+')'}}}
 async function fbLogin(){
   if(DEMO_ON()){try{sessionStorage.setItem('bg-demo','1')}catch(_){}return{demo:true}}
-  firebase.initializeApp(window.BERGAMOTA_FIREBASE);
-  const auth=firebase.auth();auth.languageCode='pt';
-  try{await auth.getRedirectResult()}catch(e){console.error(e)}
-  const u=await new Promise(r=>{const off=auth.onAuthStateChanged(x=>{off();r(x)})});
-  const ok=x=>x&&x.emailVerified&&(window.BERGAMOTA_EMAILS||[]).map(e=>e.toLowerCase()).includes((x.email||'').toLowerCase());
-  if(u&&ok(u)){fbUser=u;return u}
-  if(u){gate('Acesso negado','A conta '+esc(u.email)+' não faz parte deste caderno. Entre com a conta Google de vocês.','preoc');fbOut();return null}
-  gate('Bergamota finanças','O caderno de contas de vocês dois. Entre com a sua conta Google.','ok');
-  const b=document.createElement('div');b.innerHTML='<button type="button" class="btn o gbtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button><p class="note gerr" hidden></p><p class="gdemo"><button type="button" class="btn link" id="gdemo">Ver demonstração</button><br><small>Abre o app com dados fictícios, sem precisar de conta.</small></p>';
-  document.querySelector('.gate').appendChild(b);b.querySelector('#gdemo').onclick=demoGo;
-  b.querySelector('button').onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-    try{await auth.signInWithPopup(p);location.reload()}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(e.code||'')){const t=b.querySelector('.gerr');t.hidden=false;t.textContent='Não deu para entrar: '+(e.message||e.code)}}};
-  return null}
+  try{
+    if(!window.firebase||!window.BERGAMOTA_FIREBASE)throw new Error('arquivos do login não carregaram');
+    if(!firebase.apps.length)firebase.initializeApp(window.BERGAMOTA_FIREBASE);
+    const auth=firebase.auth();auth.languageCode='pt';
+    await withT(auth.getRedirectResult().catch(e=>console.error(e)),4000);
+    const u=await withT(new Promise(r=>{const off=auth.onAuthStateChanged(x=>{off();r(x)})}),8000,null);
+    const ok=x=>x&&x.emailVerified&&(window.BERGAMOTA_EMAILS||[]).map(e=>e.toLowerCase()).includes((x.email||'').toLowerCase());
+    if(u&&ok(u)){fbUser=u;return u}
+    lgScreen(u?{deny:u.email}:{});return null
+  }catch(e){console.error(e);lgScreen({err:'O login não carregou: '+(e.message||e)+'. Recarregue a página.'});return null}}
 '''
 a="(async()=>{\n  const timer=setTimeout("
 assert s.count(a)==1
 s=s.replace(a,login_js+a)
 css='.gate .gbtn{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:#fff;color:#1f2a24;border:1px solid var(--line);font-weight:700}.gate .gbtn svg{flex:none}.gate .gdemo{margin-top:22px}.gate .gdemo small{color:var(--mut)}.demobar{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;align-items:center;padding:8px 14px;background:#f6bd3c;color:#2a1a12;font-size:13px}.demobar button{font:inherit;font-weight:700;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:2px 6px}\n'
+css+='.lgx{position:fixed;inset:0;overflow-y:auto;z-index:50;display:flex;flex-direction:column;align-items:stretch;background:var(--bg)}\n.lgsky{position:relative;background:#1d4536;color:#fff;min-height:44vh;padding:28px 6vw 0;display:flex;flex-direction:column}\n.lgsky .phills .phill{height:180px}\n.lgbrand{position:relative;z-index:1;display:flex;align-items:center;gap:10px;font-size:22px}.lgbrand img{image-rendering:auto}\n.lgkick{position:relative;z-index:1;margin:6px 0 0 44px;color:#cfe3d8;font-size:14px;font-weight:600}\n.lgwrap{position:relative;width:min(420px,calc(100% - 40px));margin:-40px auto 40px;z-index:2}\n.lgcat{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:100%;width:168px;height:111px;margin-bottom:-14px;pointer-events:none}\n.lgcat .lgh,.lgcat .lgh svg{display:block;width:168px;height:111px}\n.lgcat .lgp{position:absolute;left:0;bottom:-12px;width:168px;height:24px;z-index:3}.lgcat .lgp svg{display:block;width:100%;height:100%}\n.lgcard{position:relative;background:var(--card,#fff);border:4px solid #2a1a12;padding:34px 26px 24px;text-align:center;box-shadow:8px 8px 0 rgba(42,26,18,.16)}\n.lgcard h1{font-size:24px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}\n.lgcard>p{margin:0 0 22px;color:var(--mut)}\n.lgg{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;font:inherit;font-weight:800;font-size:16px;background:#1d4536;color:#fff;border:0;cursor:pointer;box-shadow:0 4px 0 #0f2a20;transition:transform .08s,box-shadow .08s}\n.lgg svg{background:#fff;border-radius:3px;padding:3px;width:26px;height:26px}\n.lgg:hover{filter:brightness(1.08)}.lgg:active{transform:translateY(3px);box-shadow:0 1px 0 #0f2a20}.lgg:disabled{opacity:.7;cursor:wait}\n.lgg:focus-visible,.lgd:focus-visible{outline:3px solid var(--tang);outline-offset:3px}\n.lgerr{margin:12px 0 0;color:#c0392b;font-size:14px}\n.lgor{display:flex;align-items:center;gap:12px;margin:22px 0 16px;color:var(--mut);font-size:13px}.lgor:before,.lgor:after{content:"";flex:1;border-top:2px dashed var(--line)}\n.lgd{width:100%;padding:12px 16px;font:inherit;font-weight:800;color:var(--tang-d);background:transparent;border:2px solid currentColor;cursor:pointer}\n.lgd:hover{background:light-dark(#fdebdc,#3a2614)}\n.lgsm{display:block;margin-top:8px;color:var(--mut);font-size:13px}\n@media(max-width:600px){.lgsky{min-height:38vh;padding-top:22px}.lgcard{padding:30px 20px 22px}.lgcard h1{font-size:21px}}\n'
 s=s.replace('</style>',css+'</style>',1)
+import time
+s=s.replace('BUILDV',str(int(time.time())))
 open(out+'index.html','w').write(s)
 print('ok',len(s))
