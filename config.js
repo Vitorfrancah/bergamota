@@ -12,3 +12,6 @@ window.BERGAMOTA_EMAILS = [
   "melofvitor@gmail.com",
   "hjsvieira5@gmail.com"
 ];
+// Login por redirecionamento pelo próprio domínio (só para quando a janela do Google não abre, como no app instalado).
+// Ligue (true) somente depois de cadastrar https://bergamota-xi.vercel.app/__/auth/handler no cliente OAuth do Google Cloud.
+window.BERGAMOTA_AUTH_PROXY = false;

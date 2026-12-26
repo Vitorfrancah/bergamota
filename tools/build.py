@@ -29,7 +29,7 @@ R=[
   if(u.demo){db=demoDb();user={id:async()=>'demo',me:async()=>({name:'Ana'})};myId='demo';demoBar()}
   else{db=firebase.firestore();user={id:async()=>u.uid,me:async()=>({name:u.displayName||''})};myId=u.uid}"""),
 ("const err=()=>{clearTimeout(timer);gate('Acesso negado','Sua conta não tem permissão para este caderno. Peça para o dono compartilhar com você com acesso de edição.','preoc')};",
- "const err=e=>{clearTimeout(timer2);console.error(e);if(u.demo)return;lgScreen({deny:u.email})};"),
+ "let errShown=false;const err=e=>{clearTimeout(timer2);console.error('[firestore]',e&&e.code,e&&e.message);if(u.demo||errShown)return;errShown=true;lgScreen({blocked:{email:u.email,code:e&&e.code||''}})};"),
 ("const first=!ready.c;ready.c=true;clearTimeout(timer);","const first=!ready.c;ready.c=true;clearTimeout(timer2);"),
 ("""<p style="margin:0">O acesso é pelo login da conta Claude. Só quem o dono da página convidar com permissão de edição consegue abrir e ver os dados; quem entra vê tudo. Para convidar, use o botão Compartilhar da página no claude.ai.</p></section>""",
  """<p style="margin:0">Só entram as contas Google liberadas para o casal. Quem entra vê tudo.</p><p class="note" style="margin:10px 0 0">${fbUser?`Você está como <b>${esc(fbUser.email||'')}</b>. <button type="button" class="btn link" id="fbsair">Sair desta conta</button>`:'Você está na demonstração, com dados fictícios.'}</p></section>"""),
@@ -49,49 +49,75 @@ function demoBar(){const d=document.createElement('div');d.className='demobar';d
   d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='r'){demoDb().reset();location.reload()}else demoExit()});document.body.prepend(d)}
 const withT=(p,ms,v)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(v),ms))]);
 let lgBlink=null,lgDone=null;
+const AUTHMSG={
+ 'auth/popup-blocked':'O navegador bloqueou a janela do Google. Clique no ícone de janela bloqueada na barra de endereço, escolha permitir e tente de novo.',
+ 'auth/popup-closed-by-user':'A janela do Google foi fechada antes de terminar. Tente de novo.',
+ 'auth/cancelled-popup-request':'A janela do Google foi fechada antes de terminar. Tente de novo.',
+ 'auth/unauthorized-domain':'Este endereço ('+location.host+') não está liberado no Firebase. Inclua em Authentication, Configurações, Domínios autorizados.',
+ 'auth/operation-not-allowed':'O login com Google está desativado no Firebase (Authentication, Método de login).',
+ 'auth/network-request-failed':'Sem conexão com o Google. Verifique a internet e tente de novo.',
+ 'auth/operation-not-supported-in-this-environment':'Este modo do navegador não abre a janela do Google. Abra o site direto no Chrome ou no Safari.',
+ 'auth/web-storage-unsupported':'O navegador está bloqueando o armazenamento deste site. Libere os cookies de '+location.host+' e tente de novo.',
+ 'auth/internal-error':'O Google não respondeu. Recarregue a página e tente de novo.'};
+const authMsg=e=>{const c=e&&e.code||'';console.error('[login]',c,e&&e.message);return(AUTHMSG[c]||'Não deu para entrar.')+(c?' ('+c+')':'')};
+const okEmail=x=>!!x&&!!x.emailVerified&&(window.BERGAMOTA_EMAILS||[]).map(e=>e.toLowerCase()).includes((x.email||'').toLowerCase());
+const AUTH_PROXY=!!window.BERGAMOTA_AUTH_PROXY&&/[.]vercel[.]app$/.test(location.hostname);
 function lgScreen(o={}){
-  const st={mood:o.deny?'preoc':'ok',ex:0,ey:0,tail:0,paw:0,sweat:!!o.deny};
+  const bad=!!(o.deny||o.blocked);
+  const st={mood:bad?'preoc':'ok',ex:0,ey:0,tail:0,paw:0,sweat:bad};
   const cat=m=>pxsvg(buildHead({...st,mood:m}).slice(0,37));
+  const h1=o.blocked?'O banco não liberou o acesso':o.deny?'Essa conta não tem acesso':'Entre no caderno de vocês';
+  const tx=o.blocked?'Você entrou como <b>'+esc(o.blocked.email||'')+'</b>, mas o banco de dados recusou a leitura'+(o.blocked.code?' ('+esc(o.blocked.code)+')':'')+'. Confira se esse email está nas regras do Firestore.'
+    :o.deny?'A conta <b>'+esc(o.deny)+'</b> não está liberada. Entre com a conta Google de vocês.':'As contas, o cartão e o cofre do casal, num lugar só.';
   app.innerHTML=`<div class="lgx"><div class="lgsky"><div class="phills">${pxHillsC()}</div>
     <div class="lgbrand"><img src="/icon.png" alt="" width="34" height="34"><b>Bergamota</b></div>
     <p class="lgkick">Finanças do casal</p></div>
    <div class="lgwrap"><div class="lgcat" aria-hidden="true"><span class="lgh">${cat(st.mood)}</span><span class="lgp">${pxsvg(buildPaws(st))}</span></div>
    <div class="lgcard">
-    <h1>${o.deny?'Essa conta não tem acesso':'Entre no caderno de vocês'}</h1>
-    <p>${o.deny?'A conta <b>'+esc(o.deny)+'</b> não está liberada. Entre com a conta Google de vocês.':'As contas, o cartão e o cofre do casal, num lugar só.'}</p>
-    <button type="button" class="lgg" id="lgg"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>${o.deny?'Entrar com outra conta':'Entrar com Google'}</span></button>
-    <p class="lgerr" id="lgerr" ${o.err?'':'hidden'}>${esc(o.err||'')}</p>
+    <h1>${h1}</h1>
+    <p>${tx}</p>
+    <button type="button" class="lgg" id="lgg"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>${bad?'Entrar com outra conta':'Entrar com Google'}</span></button>
+    ${o.blocked?'<p class="lgsm"><button type="button" class="btn link" id="lgre">Tentar de novo</button></p>':''}
+    <p class="lgerr" id="lgerr" role="alert" ${o.err?'':'hidden'}>${esc(o.err||'')}</p>
     <div class="lgor"><span>ou</span></div>
     <button type="button" class="lgd" id="lgd">Ver demonstração</button>
     <small class="lgsm">Dados fictícios, sem precisar de conta.</small>
    </div></div></div>`;
   clearInterval(lgBlink);lgBlink=setInterval(()=>{const h=document.querySelector('.lgh');if(!h){clearInterval(lgBlink);return}if(reduce)return;h.innerHTML=cat('piscar');setTimeout(()=>{const h2=document.querySelector('.lgh');if(h2)h2.innerHTML=cat(st.mood)},160)},3600);
   document.getElementById('lgd').onclick=demoGo;
-  const say=t=>{const e=document.getElementById('lgerr');e.hidden=false;e.classList.add('info');e.textContent=t};
-  document.getElementById('lgg').onclick=async()=>{const btn=document.getElementById('lgg');btn.disabled=true;say('Abrindo a janela do Google…');
-    const tw=setTimeout(()=>say('Esperando a janela do Google. Se ela não apareceu, confira se o navegador bloqueou a janela (ícone na barra de endereço).'),6000);
-    try{if(o.deny)await firebase.auth().signOut();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-      const r=await firebase.auth().signInWithPopup(p);clearTimeout(tw);
-      const em=r&&r.user&&r.user.email||'';const okk=(window.BERGAMOTA_EMAILS||[]).map(e=>e.toLowerCase()).includes(em.toLowerCase());
-      if(!okk){btn.disabled=false;lgScreen({deny:em});return}
-      say('Entrou como '+em+'. Abrindo o caderno…');fbUser=r.user;lgDone&&lgDone(r.user)}
-    catch(e){clearTimeout(tw);btn.disabled=false;const c=e&&e.code||'';document.getElementById('lgerr').classList.remove('info');
-      if(/popup-blocked|operation-not-supported/.test(c)){const p=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithRedirect(p);return}
-      if(/popup-closed|cancelled-popup/.test(c)){say('A janela do Google foi fechada antes de terminar. Tente de novo.');return}
-      const t=document.getElementById('lgerr');t.hidden=false;t.textContent=c==='auth/unauthorized-domain'?'Este endereço ainda não está liberado no Firebase.':'Não deu para entrar. Tente de novo. ('+(c||e.message)+')'}}}
+  const re=document.getElementById('lgre');if(re)re.onclick=()=>location.reload();
+  const msg=(t,info)=>{const e=document.getElementById('lgerr');if(!e)return;e.hidden=false;e.classList.toggle('info',!!info);e.textContent=t};
+  // signInWithPopup precisa ser chamado direto no clique, sem nenhum await antes, senão o Chrome bloqueia a janela.
+  document.getElementById('lgg').onclick=()=>{const btn=document.getElementById('lgg');btn.disabled=true;msg('Abrindo a janela do Google…',true);
+    const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    const tw=setTimeout(()=>msg('Esperando a janela do Google. Se ela não apareceu, confira se o navegador bloqueou a janela (ícone na barra de endereço).',true),8000);
+    firebase.auth().signInWithPopup(p).then(r=>{clearTimeout(tw);const x=r&&r.user,em=x&&x.email||'';
+      if(!okEmail(x)){btn.disabled=false;console.warn('[login] email não liberado:',em);lgScreen({deny:em});return}
+      msg('Entrou como '+em+'. Abrindo o caderno…',true);fbUser=x;
+      if(lgDone)lgDone(x);else location.reload()})
+    .catch(e=>{clearTimeout(tw);btn.disabled=false;
+      if(e&&e.code==='auth/operation-not-supported-in-this-environment'&&AUTH_PROXY){try{sessionStorage.setItem('bg-redir','1')}catch(_){}firebase.auth().signInWithRedirect(p).catch(e2=>msg(authMsg(e2)));return}
+      msg(authMsg(e),/popup-closed|cancelled-popup/.test(e&&e.code||''))})}}
 async function fbLogin(){
   if(DEMO_ON()){try{sessionStorage.setItem('bg-demo','1')}catch(_){}return{demo:true}}
   try{
     if(!window.firebase||!window.BERGAMOTA_FIREBASE)throw new Error('arquivos do login não carregaram');
-    if(!firebase.apps.length)firebase.initializeApp(window.BERGAMOTA_FIREBASE);
+    const conf={...window.BERGAMOTA_FIREBASE};if(AUTH_PROXY)conf.authDomain=location.host;
+    if(!firebase.apps.length)firebase.initializeApp(conf);
     const auth=firebase.auth();auth.languageCode='pt';
-    await withT(auth.getRedirectResult().catch(e=>console.error(e)),4000);
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.error('[login] persistência',e.code,e.message));
+    let fromRedir=false;try{fromRedir=sessionStorage.getItem('bg-redir')==='1';sessionStorage.removeItem('bg-redir')}catch(_){}
+    let redirErr=null;await withT(auth.getRedirectResult().catch(e=>{redirErr=e}),5000);
     const u=await withT(new Promise(r=>{const off=auth.onAuthStateChanged(x=>{off();r(x)})}),8000,null);
-    const ok=x=>x&&x.emailVerified&&(window.BERGAMOTA_EMAILS||[]).map(e=>e.toLowerCase()).includes((x.email||'').toLowerCase());
-    if(u&&ok(u)){fbUser=u;return u}
-    lgScreen(u?{deny:u.email}:{});
+    if(okEmail(u)){fbUser=u;return u}
+    const o=u?{deny:u.email}:{};
+    if(u&&!u.emailVerified)o.err='O email '+u.email+' não está verificado no Google.';
+    else if(u)console.warn('[login] email não liberado:',u.email);
+    else if(redirErr)o.err=authMsg(redirErr);
+    else if(fromRedir)o.err='Você voltou do Google, mas o navegador não entregou o login ao site. Tente de novo pelo botão abaixo.';
+    lgScreen(o);
     const u2=await new Promise(r=>{lgDone=r});lgDone=null;return u2
-  }catch(e){console.error(e);lgScreen({err:'O login não carregou: '+(e.message||e)+'. Recarregue a página.'});return null}}
+  }catch(e){console.error('[login]',e);lgScreen({err:'O login não carregou: '+(e.message||e)+'. Recarregue a página.'});return null}}
 '''
 a="(async()=>{\n  const timer=setTimeout("
 assert s.count(a)==1
