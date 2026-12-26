@@ -48,7 +48,7 @@ const demoExit=()=>{try{sessionStorage.removeItem('bg-demo')}catch(_){}location.
 function demoBar(){const d=document.createElement('div');d.className='demobar';d.innerHTML='<span><b>Demonstração</b> com dados fictícios. O que você mudar fica só neste navegador.</span><span><button type="button" data-d="r">Recomeçar</button><button type="button" data-d="x">Sair</button></span>';
   d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='r'){demoDb().reset();location.reload()}else demoExit()});document.body.prepend(d)}
 const withT=(p,ms,v)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(v),ms))]);
-let lgBlink=null;
+let lgBlink=null,lgDone=null;
 function lgScreen(o={}){
   const st={mood:o.deny?'preoc':'ok',ex:0,ey:0,tail:0,paw:0,sweat:!!o.deny};
   const cat=m=>pxsvg(buildHead({...st,mood:m}).slice(0,37));
@@ -67,12 +67,17 @@ function lgScreen(o={}){
    </div></div></div>`;
   clearInterval(lgBlink);lgBlink=setInterval(()=>{const h=document.querySelector('.lgh');if(!h){clearInterval(lgBlink);return}if(reduce)return;h.innerHTML=cat('piscar');setTimeout(()=>{const h2=document.querySelector('.lgh');if(h2)h2.innerHTML=cat(st.mood)},160)},3600);
   document.getElementById('lgd').onclick=demoGo;
-  document.getElementById('lgg').onclick=async()=>{const btn=document.getElementById('lgg');btn.disabled=true;
+  const say=t=>{const e=document.getElementById('lgerr');e.hidden=false;e.classList.add('info');e.textContent=t};
+  document.getElementById('lgg').onclick=async()=>{const btn=document.getElementById('lgg');btn.disabled=true;say('Abrindo a janela do Google…');
+    const tw=setTimeout(()=>say('Esperando a janela do Google. Se ela não apareceu, confira se o navegador bloqueou a janela (ícone na barra de endereço).'),6000);
     try{if(o.deny)await firebase.auth().signOut();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-      await firebase.auth().signInWithPopup(p);location.reload()}
-    catch(e){btn.disabled=false;const c=e&&e.code||'';
+      const r=await firebase.auth().signInWithPopup(p);clearTimeout(tw);
+      const em=r&&r.user&&r.user.email||'';const okk=(window.BERGAMOTA_EMAILS||[]).map(e=>e.toLowerCase()).includes(em.toLowerCase());
+      if(!okk){btn.disabled=false;lgScreen({deny:em});return}
+      say('Entrou como '+em+'. Abrindo o caderno…');fbUser=r.user;lgDone&&lgDone(r.user)}
+    catch(e){clearTimeout(tw);btn.disabled=false;const c=e&&e.code||'';document.getElementById('lgerr').classList.remove('info');
       if(/popup-blocked|operation-not-supported/.test(c)){const p=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithRedirect(p);return}
-      if(/popup-closed|cancelled-popup/.test(c))return;
+      if(/popup-closed|cancelled-popup/.test(c)){say('A janela do Google foi fechada antes de terminar. Tente de novo.');return}
       const t=document.getElementById('lgerr');t.hidden=false;t.textContent=c==='auth/unauthorized-domain'?'Este endereço ainda não está liberado no Firebase.':'Não deu para entrar. Tente de novo. ('+(c||e.message)+')'}}}
 async function fbLogin(){
   if(DEMO_ON()){try{sessionStorage.setItem('bg-demo','1')}catch(_){}return{demo:true}}
@@ -84,14 +89,15 @@ async function fbLogin(){
     const u=await withT(new Promise(r=>{const off=auth.onAuthStateChanged(x=>{off();r(x)})}),8000,null);
     const ok=x=>x&&x.emailVerified&&(window.BERGAMOTA_EMAILS||[]).map(e=>e.toLowerCase()).includes((x.email||'').toLowerCase());
     if(u&&ok(u)){fbUser=u;return u}
-    lgScreen(u?{deny:u.email}:{});return null
+    lgScreen(u?{deny:u.email}:{});
+    const u2=await new Promise(r=>{lgDone=r});lgDone=null;return u2
   }catch(e){console.error(e);lgScreen({err:'O login não carregou: '+(e.message||e)+'. Recarregue a página.'});return null}}
 '''
 a="(async()=>{\n  const timer=setTimeout("
 assert s.count(a)==1
 s=s.replace(a,login_js+a)
 css='.gate .gbtn{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:#fff;color:#1f2a24;border:1px solid var(--line);font-weight:700}.gate .gbtn svg{flex:none}.gate .gdemo{margin-top:22px}.gate .gdemo small{color:var(--mut)}.demobar{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;align-items:center;padding:8px 14px;background:#f6bd3c;color:#2a1a12;font-size:13px}.demobar button{font:inherit;font-weight:700;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:2px 6px}\n'
-css+='.lgx{position:fixed;inset:0;overflow-y:auto;z-index:50;display:flex;flex-direction:column;align-items:stretch;background:var(--bg)}\n.lgsky{position:relative;background:#1d4536;color:#fff;min-height:44vh;padding:28px 6vw 0;display:flex;flex-direction:column}\n.lgsky .phills .phill{height:180px}\n.lgbrand{position:relative;z-index:1;display:flex;align-items:center;gap:10px;font-size:22px}.lgbrand img{image-rendering:auto}\n.lgkick{position:relative;z-index:1;margin:6px 0 0 44px;color:#cfe3d8;font-size:14px;font-weight:600}\n.lgwrap{position:relative;width:min(420px,calc(100% - 40px));margin:-40px auto 40px;z-index:2}\n.lgcat{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:100%;width:168px;height:111px;margin-bottom:-14px;pointer-events:none}\n.lgcat .lgh,.lgcat .lgh svg{display:block;width:168px;height:111px}\n.lgcat .lgp{position:absolute;left:0;bottom:-12px;width:168px;height:24px;z-index:3}.lgcat .lgp svg{display:block;width:100%;height:100%}\n.lgcard{position:relative;background:var(--card,#fff);border:4px solid #2a1a12;padding:34px 26px 24px;text-align:center;box-shadow:8px 8px 0 rgba(42,26,18,.16)}\n.lgcard h1{font-size:24px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}\n.lgcard>p{margin:0 0 22px;color:var(--mut)}\n.lgg{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;font:inherit;font-weight:800;font-size:16px;background:#1d4536;color:#fff;border:0;cursor:pointer;box-shadow:0 4px 0 #0f2a20;transition:transform .08s,box-shadow .08s}\n.lgg svg{background:#fff;border-radius:3px;padding:3px;width:26px;height:26px}\n.lgg:hover{filter:brightness(1.08)}.lgg:active{transform:translateY(3px);box-shadow:0 1px 0 #0f2a20}.lgg:disabled{opacity:.7;cursor:wait}\n.lgg:focus-visible,.lgd:focus-visible{outline:3px solid var(--tang);outline-offset:3px}\n.lgerr{margin:12px 0 0;color:#c0392b;font-size:14px}\n.lgor{display:flex;align-items:center;gap:12px;margin:22px 0 16px;color:var(--mut);font-size:13px}.lgor:before,.lgor:after{content:"";flex:1;border-top:2px dashed var(--line)}\n.lgd{width:100%;padding:12px 16px;font:inherit;font-weight:800;color:var(--tang-d);background:transparent;border:2px solid currentColor;cursor:pointer}\n.lgd:hover{background:light-dark(#fdebdc,#3a2614)}\n.lgsm{display:block;margin-top:8px;color:var(--mut);font-size:13px}\n@media(max-width:600px){.lgsky{min-height:38vh;padding-top:22px}.lgcard{padding:30px 20px 22px}.lgcard h1{font-size:21px}}\n'
+css+='.lgx{position:fixed;inset:0;overflow-y:auto;z-index:50;display:flex;flex-direction:column;align-items:stretch;background:var(--bg)}\n.lgsky{position:relative;background:#1d4536;color:#fff;min-height:44vh;padding:28px 6vw 0;display:flex;flex-direction:column}\n.lgsky .phills .phill{height:180px}\n.lgbrand{position:relative;z-index:1;display:flex;align-items:center;gap:10px;font-size:22px}.lgbrand img{image-rendering:auto}\n.lgkick{position:relative;z-index:1;margin:6px 0 0 44px;color:#cfe3d8;font-size:14px;font-weight:600}\n.lgwrap{position:relative;width:min(420px,calc(100% - 40px));margin:-40px auto 40px;z-index:2}\n.lgcat{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:100%;width:168px;height:111px;margin-bottom:-14px;pointer-events:none}\n.lgcat .lgh,.lgcat .lgh svg{display:block;width:168px;height:111px}\n.lgcat .lgp{position:absolute;left:0;bottom:-12px;width:168px;height:24px;z-index:3}.lgcat .lgp svg{display:block;width:100%;height:100%}\n.lgcard{position:relative;background:var(--card,#fff);border:4px solid #2a1a12;padding:34px 26px 24px;text-align:center;box-shadow:8px 8px 0 rgba(42,26,18,.16)}\n.lgcard h1{font-size:24px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}\n.lgcard>p{margin:0 0 22px;color:var(--mut)}\n.lgg{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;font:inherit;font-weight:800;font-size:16px;background:#1d4536;color:#fff;border:0;cursor:pointer;box-shadow:0 4px 0 #0f2a20;transition:transform .08s,box-shadow .08s}\n.lgg svg{background:#fff;border-radius:3px;padding:3px;width:26px;height:26px}\n.lgg:hover{filter:brightness(1.08)}.lgg:active{transform:translateY(3px);box-shadow:0 1px 0 #0f2a20}.lgg:disabled{opacity:.7;cursor:wait}\n.lgg:focus-visible,.lgd:focus-visible{outline:3px solid var(--tang);outline-offset:3px}\n.lgerr{margin:12px 0 0;color:#c0392b;font-size:14px}.lgerr.info{color:var(--mut)}\n.lgor{display:flex;align-items:center;gap:12px;margin:22px 0 16px;color:var(--mut);font-size:13px}.lgor:before,.lgor:after{content:"";flex:1;border-top:2px dashed var(--line)}\n.lgd{width:100%;padding:12px 16px;font:inherit;font-weight:800;color:var(--tang-d);background:transparent;border:2px solid currentColor;cursor:pointer}\n.lgd:hover{background:light-dark(#fdebdc,#3a2614)}\n.lgsm{display:block;margin-top:8px;color:var(--mut);font-size:13px}\n@media(max-width:600px){.lgsky{min-height:38vh;padding-top:22px}.lgcard{padding:30px 20px 22px}.lgcard h1{font-size:21px}}\n'
 s=s.replace('</style>',css+'</style>',1)
 import time
 s=s.replace('BUILDV',str(int(time.time())))
