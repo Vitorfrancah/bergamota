@@ -96,7 +96,7 @@ function lgScreen(o={}){
       msg('Entrou como '+em+'. Abrindo o caderno…',true);fbUser=x;
       if(lgDone)lgDone(x);else location.reload()})
     .catch(e=>{clearTimeout(tw);btn.disabled=false;
-      if(e&&e.code==='auth/operation-not-supported-in-this-environment'&&AUTH_PROXY){try{sessionStorage.setItem('bg-redir','1')}catch(_){}firebase.auth().signInWithRedirect(p).catch(e2=>msg(authMsg(e2)));return}
+      if(e&&/operation-not-supported-in-this-environment|popup-blocked/.test(e.code||'')&&AUTH_PROXY){try{sessionStorage.setItem('bg-redir','1')}catch(_){}firebase.auth().signInWithRedirect(p).catch(e2=>msg(authMsg(e2)));return}
       msg(authMsg(e),/popup-closed|cancelled-popup/.test(e&&e.code||''))})}}
 async function fbLogin(){
   if(DEMO_ON()){try{sessionStorage.setItem('bg-demo','1')}catch(_){}return{demo:true}}
