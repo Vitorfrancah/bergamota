@@ -9,12 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: formal como uma caderneta de poupança, cordial como um gato que confere as contas com você.
-   IDEA: a caderneta antiga: capa verde com guilhoché de cédula, páginas pautadas, e cada conta paga recebe um carimbo roxo de repartição.
+   IDEA: a caderneta antiga: capa verde com guilhoché de cédula, páginas pautadas, e cada conta paga recebe um carimbo verde de repartição.
    PICTURE: Bergamota sentado sobre a capa guilhochada; no checklist, o carimbo PAGO com patinha cai sobre a linha.
-   COLOUR and TYPE: papel celadon, tinta verde-escura, bergamota, folha, roxo de carimbo; Golos Text em tudo, com pesos marcando a hierarquia.
+   COLOUR and TYPE: papel celadon, tinta verde-escura, bergamota, folha; Golos Text em tudo, com pesos marcando a hierarquia.
    LAYOUT: seções corridas em pauta fina, sem caixas; no computador, resumo à esquerda e checklist à direita. */
 :root{color-scheme:light dark;
---bg:light-dark(#eff3ec,#111714);--ink:light-dark(#1b2b25,#e9efe9);--mut:light-dark(#5f6f67,#9fb0a6);--stamp:light-dark(#5b3f95,#b9a2f2);
+--bg:light-dark(#eff3ec,#111714);--ink:light-dark(#1b2b25,#e9efe9);--mut:light-dark(#5f6f67,#9fb0a6);--stamp:light-dark(#1f7a55,#4fc28f);
 --line:light-dark(#d3ddd2,#26332c);--field:light-dark(#fbfdf9,#18201b);--soft:light-dark(#e3eae1,#1c2520);
 --top:#1d4536;--tang:#e8701a;--tang-d:light-dark(#c95f08,#ff9a4a);--leaf:light-dark(#1f7a55,#4fc28f);--leaf-s:light-dark(#e3f1ea,#173026);
 --red:light-dark(#c0392b,#ff8a7a);--amber:light-dark(#b7791f,#f2b14c);--amber-s:light-dark(#fbf1dd,#332914)}
@@ -98,7 +98,7 @@ header.top:after{content:"";position:absolute;left:16px;right:16px;bottom:9px;bo
 .v{font-weight:800;white-space:nowrap;text-align:right}
 .row.done .nm>span:first-child{color:var(--mut)}
 .row{position:relative}
-.stamp{position:relative;display:inline-flex;vertical-align:middle;margin:2px 0 4px 10px;transform:rotate(-6deg);align-items:center;gap:5px;padding:2px 7px 1px;border:2.5px solid var(--stamp);outline:1px solid var(--stamp);outline-offset:2px;border-radius:7px;color:var(--stamp);font:800 11px 'Golos Text',sans-serif;letter-spacing:.14em;opacity:.85;pointer-events:none;mix-blend-mode:multiply;background:light-dark(rgba(91,63,149,.04),transparent)}
+.stamp{position:relative;display:inline-flex;vertical-align:middle;margin:2px 0 4px 10px;transform:rotate(-6deg);align-items:center;gap:5px;padding:2px 7px 1px;border:2.5px solid var(--stamp);outline:1px solid var(--stamp);outline-offset:2px;border-radius:7px;color:var(--stamp);font:800 11px 'Golos Text',sans-serif;letter-spacing:.14em;opacity:.85;pointer-events:none;mix-blend-mode:multiply;background:light-dark(rgba(31,122,85,.05),transparent)}
 :root[data-theme=dark] .stamp{mix-blend-mode:normal}
 .stamp svg{width:12px;height:12px;fill:currentColor}
 .stamp.new{animation:thunk .38s cubic-bezier(.2,1.5,.4,1)}
@@ -363,7 +363,7 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .calm .row.bill{grid-template-columns:auto minmax(0,1fr) auto auto;padding:12px 0;gap:14px}
 .calm .chk{width:28px;height:28px;border:1.5px solid light-dark(#8fa195,#5a6d62)}
 .calm .row.done .money input{color:var(--mut)}
-.calm .stamp{margin:0;transform:rotate(-4deg);border-width:1.5px;outline:0;padding:2px 7px 1px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.12em;opacity:.85;background:none}@media(prefers-color-scheme:dark){.calm .stamp{mix-blend-mode:normal}}
+.calm .stamp{margin:0;transform:rotate(-4deg);border-width:1.5px;outline:0;padding:2px 7px 1px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.12em;opacity:1;background:none}@media(prefers-color-scheme:dark){.calm .stamp{mix-blend-mode:normal}}
 .calm .mini{border-color:transparent;background:none;transition:background .15s,border-color .15s}
 .calm .mini input{font-weight:600}.calm .mini i{font-weight:500}
 .calm .row:not(.done) .mini{background:var(--field)}
