@@ -378,7 +378,8 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .rowb .cico{width:22px;height:17px;background:var(--top);font-style:normal}.rowb .cico svg{width:13px;height:13px}
 .rowb .prog{display:block;max-width:180px;height:3px;margin:8px 0 2px}
 .rowb .go{color:var(--mut);opacity:.7;display:grid;transition:transform .2s cubic-bezier(.2,.8,.2,1)}.rowb .go svg{width:16px;height:16px;transform:rotate(-90deg)}
-.rowb:hover .go{transform:translateX(3px);opacity:1}.rowb:hover .nm>span:first-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.rowb:hover .go{transform:translateX(3px);opacity:1}@media(hover:hover){.rowb{transition:background .15s,box-shadow .15s}.rowb:hover{background:var(--rowh);box-shadow:-12px 0 0 var(--rowh),12px 0 0 var(--rowh)}}.rowb:active{background:var(--rowh);box-shadow:-12px 0 0 var(--rowh),12px 0 0 var(--rowh)}
+.calm{--rowh:light-dark(#e2eae0,#1d2822)}.calm .nm .dot{width:9px;height:9px;margin-right:7px}.rowb .cbar{height:4px;max-width:180px;margin:8px 0 2px}
 .rowb:focus-visible{outline:3px solid var(--tang);outline-offset:3px;border-radius:6px}
 .rowb.off .nm,.rowb.off .v{color:var(--mut);font-weight:400}
 .calm .addb{width:auto;display:inline-flex;border:0;padding:10px 0;margin-top:6px;font-weight:600}.calm .addb:hover{background:none;text-decoration:underline;text-underline-offset:4px}
@@ -861,12 +862,13 @@ function donut(c){
 }
 
 /* mês: visão pessoal ou do casal */
+const cdot=c=>`<span class="dot" style="background:${ccol(c)}" aria-hidden="true"></span>`;
 const partTxt=(f,p)=>'sua parte <span class="nw">'+R(part(f,p))+'</span>';
 function billRow(f,i,p){const shared=f.who==='ab',paid=isPaid(f,p),cat=f.kind==='card'?'Cartão':esc(f.cat||'');
   return`<div class="row bill ${paid?'done':''}" id="br-${i}"><input type="checkbox" class="chk" data-paid="${i}" ${paid?'checked':''} aria-label="Marcar ${esc(f.name)} como pago">
    <div class="nm"><span>${esc(f.name)}</span><small>${shared?`<span class="ct">${cat} · </span><span id="pt-${i}">${partTxt(f,p)}</span>`:cat}${f.parc?' · parcela '+esc(f.parc.replace('/',' de ')):''}</small></div>
    <span class="stw2">${paid?stampEl(false):''}</span>${money('fa-'+i,f.amt,'Valor de '+f.name,'mini')}</div>`}
-function extraRows(list,showWho){return list.map(e=>`<div class="row plain"><div class="nm"><span>${esc(e.desc)}</span><small>${esc(e.cat)}${showWho||e.who==='ab'?' · '+esc(e.who==='ab'?'dividido':pname(e.who)):''}</small></div><button type="button" class="x" data-dex="${esc(e.id)}" aria-label="Remover ${esc(e.desc)}">${I.trash}</button><span class="v">${R(e.amt)}</span></div>`).join('')}
+function extraRows(list,showWho){return list.map(e=>`<div class="row plain"><div class="nm"><span>${esc(e.desc)}</span><small>${cdot(e.cat)}${esc(e.cat)}${showWho||e.who==='ab'?' · '+esc(e.who==='ab'?'dividido':pname(e.who)):''}</small></div><button type="button" class="x" data-dex="${esc(e.id)}" aria-label="Remover ${esc(e.desc)}">${I.trash}</button><span class="v">${R(e.amt)}</span></div>`).join('')}
 const extraSec=(list,total,showWho,defWho)=>`<section class="sec"><div class="sh"><h2>Gastos extras</h2>${list.length?`<small>${!showWho&&list.some(e=>e.who==='ab')?'sua parte ':''}${R(total)}</small>`:''}</div><div class="list">${extraRows(list,showWho)}</div>${addExtra(defWho)}</section>`;
 let exOpen=false;
 const closers={};
@@ -980,8 +982,9 @@ function renderFixos(){
   const ys=[];for(let y=cfg.start-3;y<=cfg.start+3;y++)ys.push([y,String(y)]);
   const split=f=>{if(f.who!=='ab')return'';const a=Math.round(ratio(f)*100);return a===50?' · metade cada um':' · '+esc(cfg.a)+' '+a+'%, '+esc(cfg.b)+' '+(100-a)+'%'};
   const row=f=>{const card=f.kind==='card',cm=card?cardMonth(f,k):null,on=activeIn(f,k),parc=f.inst&&on&&f.inst.n>1,idx=pIdx(f,k);
-    const sub=f.on===false?'Pausada':card?(cm.bill!=null?'Fatura lançada':'Fatura estimada')+split(f):esc(f.cat)+(parc?' · parcela '+idx+' de '+f.inst.n:f.inst?' · '+instSub(f,k):'')+split(f);
-    return`<button type="button" class="rowb ${on?'':'off'}" ${card?'data-card':'data-ed'}="${esc(f.id)}"><span class="nm"><span>${card?`<i class="cico" aria-hidden="true">${I.card}</i>`:''}${esc(f.name)}</span><small>${sub}</small>${parc?`<span class="prog" aria-hidden="true"><i style="width:${idx/f.inst.n*100}%"></i></span>`:''}</span><span class="v">${R(card?cm.total:f.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
+    const sub=f.on===false?'Pausada':card?(cm.bill!=null?'Fatura lançada':'Fatura estimada')+split(f):cdot(f.cat)+esc(f.cat)+(parc?' · parcela '+idx+' de '+f.inst.n:f.inst?' · '+instSub(f,k):'')+split(f);
+    const cs={};if(card)cm.all.forEach(i=>cs[i.cat||'Outros']=(cs[i.cat||'Outros']||0)+i.amt);const ce=Object.entries(cs).sort((a,b)=>b[1]-a[1]);
+    return`<button type="button" class="rowb ${on?'':'off'}" ${card?'data-card':'data-ed'}="${esc(f.id)}"><span class="nm"><span>${card?`<i class="cico" aria-hidden="true">${I.card}</i>`:''}${esc(f.name)}</span><small>${sub}</small>${parc?`<span class="prog" aria-hidden="true"><i style="width:${idx/f.inst.n*100}%"></i></span>`:''}${ce.length&&cm.total?`<span class="cbar" aria-hidden="true">${ce.map(([c,v])=>`<i style="width:${v/cm.total*100}%;background:${ccol(c)}" title="${esc(c)}"></i>`).join('')}</span>`:''}</span><span class="v">${R(card?cm.total:f.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
   const grp=[['a',cfg.a],['b',cfg.b],['ab','Compartilhadas']].map(([w,l])=>{const fs=fixed.filter(f=>f.who===w).sort((a,b)=>(b.kind==='card')-(a.kind==='card'));
     return`<section class="sec"><div class="sh"><h2><span class="dot" style="background:${pcol(w)};border-radius:50%"></span>${esc(l)}</h2><small>${R(fs.filter(f=>activeIn(f,k)).reduce((s,f)=>s+amtIn(f,k),0))}</small></div>
     <div class="list">${fs.length?fs.map(row).join(''):'<p class="empty">Nenhuma conta aqui.</p>'}</div></section>`});
@@ -1068,8 +1071,8 @@ function renderCard(f,k){
   const ys=[];for(let y=cfg.start-3;y<=cfg.start+3;y++)ys.push([y,String(y)]);
   const ra=ratio(f);
   const irow=it=>{const idx=pIdx(it,k),pc=it.inst&&it.inst.n>1&&isOn(it),c=it.cat||'Outros';
-    return`<button type="button" class="rowb ${isOn(it)?'':'off'}" data-ied="${esc(it.id)}"><span class="nm"><span>${esc(it.name)}</span><small>${esc(c)}${pc?' · parcela '+idx+' de '+it.inst.n:it.inst?' · '+instSub(it,k):''}</small></span><span class="v">${R(it.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
-  const orow=e=>`<div class="row plain"><div class="nm"><span>${esc(e.name)}</span><small>${esc(e.cat)}</small></div><button type="button" class="x" data-oxd="${esc(e.id)}" aria-label="Remover ${esc(e.name)}">${I.trash}</button><span class="v">${R(e.amt)}</span></div>`;
+    return`<button type="button" class="rowb ${isOn(it)?'':'off'}" data-ied="${esc(it.id)}"><span class="nm"><span>${esc(it.name)}</span><small>${cdot(c)}${esc(c)}${pc?' · parcela '+idx+' de '+it.inst.n:it.inst?' · '+instSub(it,k):''}</small></span><span class="v">${R(it.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
+  const orow=e=>`<div class="row plain"><div class="nm"><span>${esc(e.name)}</span><small>${cdot(e.cat)}${esc(e.cat)}</small></div><button type="button" class="x" data-oxd="${esc(e.id)}" aria-label="Remover ${esc(e.name)}">${I.trash}</button><span class="v">${R(e.amt)}</span></div>`;
   const fat=`<section class="sec"><div class="sh"><h2>Fatura de ${MF[mon]}</h2></div>
    <div class="fld bill"><label for="cbill"><b>Valor total da fatura</b><small>${cm.bill!=null?R(cm.rs)+' já cadastrados':'Ainda não lançado · estimativa '+R(cm.rs+cm.es)}</small></label>${money('cbill',cm.bill,'Valor total da fatura')}</div>
    ${cm.bill!=null?`
