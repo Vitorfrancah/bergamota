@@ -348,7 +348,8 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .calm .months button.has:before{display:none}
 .calm .months button:not(.has){color:var(--mut)}.calm .months button.on{font-weight:700;color:var(--ink)}
 .calm .months button:first-child.on:after{left:0}.calm .months button:last-child.on:after{right:0}
-.calm .stats{grid-template-columns:repeat(3,minmax(0,1fr));padding:28px 0;border-bottom:0}
+.sdot{display:inline-block;flex:none;width:9px;height:9px;border-radius:3px}.duo .sdot{margin-right:8px}.calm .stat.sb{padding:0;text-align:right;align-self:end}.calm .stat.sb>span:first-child{display:block;font-size:13px;font-weight:400}.calm .stat.sb b{font-size:16px;font-weight:500;color:var(--mut);line-height:1.75}.calm .stat.sb.neg b{color:var(--red)}
+.calm .stats{grid-template-columns:repeat(3,minmax(0,1fr)) auto;padding:28px 0;border-bottom:0}
 .calm .stat{border-left:0;padding:0 12px 0 0}
 .calm .stat>span:first-child{display:flex;align-items:center;gap:6px;font-weight:500;font-size:14px}
 .calm .stat>span svg{width:13px;height:13px;opacity:.7}
@@ -378,9 +379,13 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .rowb .cico{width:22px;height:17px;background:var(--top);font-style:normal}.rowb .cico svg{width:13px;height:13px}
 .rowb .prog{display:block;max-width:180px;height:3px;margin:8px 0 2px}
 .rowb .go{color:var(--mut);opacity:.7;display:grid;transition:transform .2s cubic-bezier(.2,.8,.2,1)}.rowb .go svg{width:16px;height:16px;transform:rotate(-90deg)}
-.rowb:hover .go{transform:translateX(3px);opacity:1}@media(hover:hover){.rowb{transition:background .15s,box-shadow .15s}.rowb:hover{background:var(--rowh);box-shadow:-12px 0 0 var(--rowh),12px 0 0 var(--rowh)}}.rowb:active{background:var(--rowh);box-shadow:-12px 0 0 var(--rowh),12px 0 0 var(--rowh)}
+.rowb:hover .go{transform:translateX(3px);opacity:1}.rowb{position:relative;isolation:isolate;transition:border-color .15s,transform .15s}
+.rowb:before{content:"";position:absolute;z-index:-1;inset:3px -14px;border-radius:16px;background:var(--rowh);opacity:0;transform:scale(.985);transition:opacity .15s,transform .22s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.rowb:hover:before{opacity:1;transform:none}.rowb:hover,.rowb:hover+.rowb{border-top-color:transparent}}
+.rowb:active:before{opacity:1;transform:none}.rowb:active,.rowb:active+.rowb{border-top-color:transparent}.rowb:active{transform:scale(.99)}
+.rowb:focus-visible{outline:0}.rowb:focus-visible:before{opacity:1;transform:none;outline:3px solid var(--tang)}
+@media(prefers-reduced-motion:reduce){.rowb,.rowb:before{transition:none}.rowb:active{transform:none}}
 .calm{--rowh:light-dark(#e2eae0,#1d2822)}.calm .nm .dot{width:9px;height:9px;margin-right:7px}.rowb .cbar{height:4px;max-width:180px;margin:8px 0 2px}
-.rowb:focus-visible{outline:3px solid var(--tang);outline-offset:3px;border-radius:6px}
 .rowb.off .nm,.rowb.off .v{color:var(--mut);font-weight:400}
 .calm .addb{width:auto;display:inline-flex;border:0;padding:10px 0;margin-top:6px;font-weight:600}.calm .addb:hover{background:none;text-decoration:underline;text-underline-offset:4px}
 .calm .btn.quiet{font-weight:500;font-size:14px;min-height:36px}
@@ -411,7 +416,7 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .calm .btn.o{background:var(--top)}:root[data-theme=dark] .calm .btn.o{background:var(--leaf);color:#0f1a14}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .calm .btn.o{background:var(--leaf);color:#0f1a14}}
 @media(max-width:899px){.calm .cols2.even{column-gap:0}}
-@media(max-width:600px){.calm .months{justify-content:flex-start}.calm .sec{padding:22px 0 26px}.calm .stats{padding:22px 0 16px}.calm .stat{padding-right:8px}.calm .stat b,.calm .sin i,.calm .sin input{font-size:clamp(14px,4.1vw,17px)}.calm .sin{gap:3px!important;margin-right:0!important}
+@media(max-width:600px){.calm .months{justify-content:flex-start}.calm .sec{padding:22px 0 26px}.calm .stats{padding:22px 0 16px;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.calm .stat.sb{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:baseline;gap:8px}.calm .stat.sb b{font-size:15px}.calm .stat>span:first-child{gap:5px}.calm .stat:not(.sb)>span:first-child{font-size:13px}.calm .stat{padding-right:8px}.calm .stat b,.calm .sin i,.calm .sin input{font-size:clamp(14px,4.1vw,17px)}.calm .sin{gap:3px!important;margin-right:0!important}
  .calm .row.bill{gap:10px}.calm .ct{display:none}.calm .stamp svg{display:none}.calm .stamp{letter-spacing:.08em;padding:2px 5px 1px}.calm .seg button{padding:7px 12px}.calm .mcols{height:190px}
  .calm .mini{min-width:112px}.calm .row.done .mini{min-width:98px;padding-left:0}.calm .mini input{padding-right:8px;font-size:15px}}
 @media(max-width:360px){.calm .stw2{display:none}.calm .nav2{column-gap:4px}.calm .seg button{padding:7px 9px}.calm .stat{padding-right:4px}.calm .stat b,.calm .sin i,.calm .sin input{font-size:13px}.duo th,.duo td,.duo tfoot td{font-size:13px;padding-left:6px}}
@@ -846,8 +851,8 @@ function calmBar(people=false){
   return`<div class="nav2">${people?`<div class="seg" id="pvsel" role="group" aria-label="De quem é o mês">${[['a',cfg.a],['b',cfg.b],['ab','Casal']].map(([v,l])=>`<button type="button" data-p="${v}" aria-pressed="${pv===v}" class="${pv===v?'on':''}">${esc(l)}</button>`).join('')}</div>`:''}
   <div class="ystep" id="yr" role="group" aria-label="Ano">${st(ys[i-1],'Ano anterior','yp')}<b>${year}</b>${st(ys[i+1],'Próximo ano','yn')}</div></div>
   <div class="months" id="mbar">${MN.map((n,i)=>`<button type="button" data-m="${i}" ${i===mon?'aria-current="true"':''} class="${i===mon?'on':''} ${months[key(year,i)]?'has':''}">${n}</button>`).join('')}</div>`}
-const stats3=(v,ed)=>{const it=(f,val,l)=>ed?`<label class="stat ed"><span>${l}${I.pen}</span><span class="sin"><i>R$</i><input id="${f}-${ed}" data-money inputmode="numeric" autocomplete="off" aria-label="${l}" value="${val?n2(val):''}" placeholder="0,00"></span></label>`:`<div class="stat"><span>${l}</span><b>${R(val)}</b></div>`;
-  return it('inc',v.inc,'Recebido')+`<div class="stat"><span>Gastos</span><b id="st-g">${R(v.gasto)}</b></div>`+it('save',v.sv,'Guardado')};
+const stats3=(v,ed)=>{const D={inc:'#f6bd3c',gasto:'var(--red)',save:'var(--leaf)'},dt=f=>`<i class="sdot" style="background:${D[f]}" aria-hidden="true"></i>`,it=(f,val,l)=>ed?`<label class="stat ed"><span>${dt(f)}${l}${I.pen}</span><span class="sin"><i>R$</i><input id="${f}-${ed}" data-money inputmode="numeric" autocomplete="off" aria-label="${l}" value="${val?n2(val):''}" placeholder="0,00"></span></label>`:`<div class="stat"><span>${dt(f)}${l}</span><b>${R(val)}</b></div>`;
+  return it('inc',v.inc,'Recebido')+`<div class="stat"><span>${dt('gasto')}Gastos</span><b id="st-g">${R(v.gasto)}</b></div>`+it('save',v.sv,'Guardado')+`<div class="stat sb ${v.sobra<0?'neg':''}" id="st-sw"><span>Sobra</span><b id="st-s">${R(v.sobra)}</b></div>`};
 const stats=(v,lbl,ed)=>{const inp=(f,val,l)=>`<label class="stat ed${f==='save'?' g':''}"><span>${l}</span><span class="sin"><i>R$</i><input id="${f}-${ed}" data-money inputmode="numeric" autocomplete="off" aria-label="${l}" value="${val?n2(val):''}" placeholder="0,00"></span></label>`;
   return (ed?inp('inc',v.inc,'Recebido'):`<div class="stat"><span>Recebido</span><b>${R(v.inc)}</b></div>`)+`<div class="stat r"><span>${lbl||'Gasto'}</span><b id="st-g">${R(v.gasto)}</b></div>`+(ed?inp('save',v.sv,'Guardado'):`<div class="stat g"><span>Guardado</span><b>${R(v.sv)}</b></div>`)+`<div class="stat ${v.sobra<0?'r':''}" id="st-sw"><span>Sobra</span><b id="st-s">${R(v.sobra)}</b></div>`};
 function heroMes(c){const k=key(year,mon),v=view4(c,pv);
@@ -895,13 +900,13 @@ function renderMes(){
       ${m.fixed&&fixed.length?'<button class="btn link quiet" id="resync" type="button">Atualizar com a lista de Contas</button>':''}</section>
      ${extraSec(exs,pp.extra,false,p)}`;
   }else{
-    const A=c.per.a,B=c.per.b,tr=(l,f)=>`<tr><th scope="row">${l}</th><td>${f(A)}</td><td>${f(B)}</td></tr>`;
+    const A=c.per.a,B=c.per.b,tr=(l,f,c)=>`<tr><th scope="row">${c?`<i class="sdot" style="background:${c}" aria-hidden="true"></i>`:''}${l}</th><td>${f(A)}</td><td>${f(B)}</td></tr>`;
     const pend=c.fx.filter(f=>!fullyPaid(f));
     const miss=f=>{if(f.who!=='ab')return'Falta '+esc(pname(f.who));const q=['a','b'].filter(x=>!isPaid(f,x));return q.length===2?'Faltam '+esc(cfg.a)+' e '+esc(cfg.b):'Falta '+esc(pname(q[0]))+' · '+R(part(f,q[0]))};
     body+=`<div class="stats" id="stats">${stats3(v)}</div>
      <div class="cols2 even"><section class="sec"><div class="sh"><h2>Cada um</h2></div>
       <table class="duo"><thead><tr><td></td>${['a','b'].map(q=>`<th scope="col"><i style="background:${pcol(q)}"></i>${esc(pname(q))}</th>`).join('')}</tr></thead>
-      <tbody>${tr('Recebeu',x=>R(x.inc))}${tr('Gastou',x=>R(x.gasto))}${tr('Guardou',x=>R(x.save))}${tr('Contas pagas',x=>x.np+' de '+x.nf)}</tbody>
+      <tbody>${tr('Recebeu',x=>R(x.inc),'#f6bd3c')}${tr('Gastou',x=>R(x.gasto),'var(--red)')}${tr('Guardou',x=>R(x.save),'var(--leaf)')}${tr('Contas pagas',x=>x.np+' de '+x.nf)}</tbody>
       <tfoot><tr><th scope="row">Sobra</th>${[A,B].map(x=>`<td class="${x.sobra<0?'neg':''}">${R(x.sobra)}</td>`).join('')}</tr></tfoot></table></section>
      <section class="sec"><div class="sh"><h2>Para onde foi o dinheiro</h2></div>${donut(c)}</section></div>
      <section class="sec"><div class="sh"><h2>Falta pagar</h2><small>${c.fx.length-pend.length} de ${c.fx.length} quitadas</small></div>
@@ -927,7 +932,7 @@ function refreshTop(k){const c=calc(getM(k)),v=view4(c,pv),f=feel(v);
   if(f!==lastFeel){catSt.mood=f;pxDraw();if(f==='feliz')burst();else if(f==='preoc')pxMood('preoc',300);lastFeel=f}
   const st=document.getElementById('sv')?.textContent;
   document.getElementById('hnum').innerHTML=heroMes(c);const s=document.getElementById('sv');if(s&&st)s.textContent=st;
-  const sEl=document.getElementById('stats');if(sEl){if(pv==='ab')sEl.innerHTML=stats3(v);else document.getElementById('st-g').textContent=R(v.gasto)}
+  const sEl=document.getElementById('stats');if(sEl){if(pv==='ab')sEl.innerHTML=stats3(v);else{document.getElementById('st-g').textContent=R(v.gasto);document.getElementById('st-s').textContent=R(v.sobra);document.getElementById('st-sw').classList.toggle('neg',v.sobra<0)}}
   if(pv!=='ab'){const pp=c.per[pv];
     document.getElementById('cprog').textContent=progTxt(pp);document.getElementById('cbar').style.width=(pp.nf?pp.np/pp.nf*100:0)+'%';
     c.fx.forEach((f,i)=>{const el=document.getElementById('pt-'+i);if(el)el.innerHTML=partTxt(f,pv)})}
