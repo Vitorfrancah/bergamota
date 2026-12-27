@@ -387,7 +387,11 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 @media(prefers-reduced-motion:reduce){.rowb,.rowb:before{transition:none}.rowb:active{transform:none}}
 .calm{--rowh:light-dark(#e2eae0,#1d2822)}.calm .nm .dot{width:9px;height:9px;margin-right:7px}.rowb .cbar{height:4px;max-width:180px;margin:8px 0 2px}
 .rowb.off .nm,.rowb.off .v{color:var(--mut);font-weight:400}
-.calm .addb{width:auto;display:inline-flex;border:0;padding:10px 0;margin-top:6px;font-weight:600}.calm .addb:hover{background:none;text-decoration:underline;text-underline-offset:4px}
+.calm .addb{width:auto;display:inline-flex;border:0;padding:10px 0;margin-top:6px;font-weight:600}.calm .addb{position:relative;isolation:isolate;transition:transform .15s}.calm .addb:hover{background:none}@media(hover:hover){.calm .addb:hover{color:light-dark(#9f4700,#ff9a4a)}}
+.calm .addb:before{content:"";position:absolute;z-index:-1;inset:0 -14px;border-radius:16px;background:light-dark(#fbe4d0,#3a2614);opacity:0;transform:scale(.96);transition:opacity .15s,transform .22s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.calm .addb:hover:before{opacity:1;transform:none}}.calm .addb:active:before,.calm .addb:focus-visible:before{opacity:1;transform:none}.calm .addb:active{transform:scale(.98)}
+.calm .addb:focus-visible{outline:0}.calm .addb:focus-visible:before{outline:3px solid var(--tang)}
+@media(prefers-reduced-motion:reduce){.calm .addb,.calm .addb:before{transition:none}.calm .addb:active{transform:none}}
 .calm .btn.quiet{font-weight:500;font-size:14px;min-height:36px}
 .calm .btn.del{color:var(--red)}.calm .btn.link.del{font-weight:600;font-size:14px;min-height:36px}
 .mfoot{display:flex;justify-content:space-between;gap:16px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
@@ -969,7 +973,7 @@ function bindMes(k){
 function bindBar(){
   const yr=document.getElementById('yr');if(yr)yr.addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;render()}});
   const mb=document.getElementById('mbar');if(mb){mb.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mon=+b.dataset.m;render()}});
-    const on=mb.querySelector('.on');if(on)mb.scrollLeft=on.offsetLeft-mb.clientWidth/2+on.clientWidth/2}
+    const on=mb.querySelector('.on');const ctr=()=>{if(on)mb.scrollLeft=on.offsetLeft-mb.clientWidth/2+on.clientWidth/2};ctr();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(ctr)}
   document.getElementById('catbox').addEventListener('click',poke);
   whoami();
 }
@@ -985,23 +989,25 @@ function renderFixos(){
   const ed=fxEdit?fixed.find(f=>f.id===fxEdit):null;
   const isCard=ed?ed.kind==='card':fxKind==='card';
   const ys=[];for(let y=cfg.start-3;y<=cfg.start+3;y++)ys.push([y,String(y)]);
-  const split=f=>{if(f.who!=='ab')return'';const a=Math.round(ratio(f)*100);return a===50?' · metade cada um':' · '+esc(cfg.a)+' '+a+'%, '+esc(cfg.b)+' '+(100-a)+'%'};
+  const p=pv;
+  const split=f=>{if(f.who!=='ab')return'';if(p!=='ab')return' · '+partTxt({...f,amt:amtIn(f,k)},p);const a=Math.round(ratio(f)*100);return a===50?' · metade cada um':' · '+esc(cfg.a)+' '+a+'%, '+esc(cfg.b)+' '+(100-a)+'%'};
   const row=f=>{const card=f.kind==='card',cm=card?cardMonth(f,k):null,on=activeIn(f,k),parc=f.inst&&on&&f.inst.n>1,idx=pIdx(f,k);
-    const sub=f.on===false?'Pausada':card?(cm.bill!=null?'Fatura lançada':'Fatura estimada')+split(f):cdot(f.cat)+esc(f.cat)+(parc?' · parcela '+idx+' de '+f.inst.n:f.inst?' · '+instSub(f,k):'')+split(f);
+    const sub=f.on===false?'Pausada':card?(cm.bill!=null?'Fatura lançada':'Fatura estimada')+split(f):cdot(f.cat)+esc(f.cat)+(parc?' · <span class="nw">parcela '+idx+' de '+f.inst.n+'</span>':f.inst?' · '+instSub(f,k):'')+split(f);
     const cs={};if(card)cm.all.forEach(i=>cs[i.cat||'Outros']=(cs[i.cat||'Outros']||0)+i.amt);const ce=Object.entries(cs).sort((a,b)=>b[1]-a[1]);
     return`<button type="button" class="rowb ${on?'':'off'}" ${card?'data-card':'data-ed'}="${esc(f.id)}"><span class="nm"><span>${card?`<i class="cico" aria-hidden="true">${I.card}</i>`:''}${esc(f.name)}</span><small>${sub}</small>${parc?`<span class="prog" aria-hidden="true"><i style="width:${idx/f.inst.n*100}%"></i></span>`:''}${ce.length&&cm.total?`<span class="cbar" aria-hidden="true">${ce.map(([c,v])=>`<i style="width:${v/cm.total*100}%;background:${ccol(c)}" title="${esc(c)}"></i>`).join('')}</span>`:''}</span><span class="v">${R(card?cm.total:f.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
-  const grp=[['a',cfg.a],['b',cfg.b],['ab','Compartilhadas']].map(([w,l])=>{const fs=fixed.filter(f=>f.who===w).sort((a,b)=>(b.kind==='card')-(a.kind==='card'));
-    return`<section class="sec"><div class="sh"><h2><span class="dot" style="background:${pcol(w)};border-radius:50%"></span>${esc(l)}</h2><small>${R(fs.filter(f=>activeIn(f,k)).reduce((s,f)=>s+amtIn(f,k),0))}</small></div>
-    <div class="list">${fs.length?fs.map(row).join(''):'<p class="empty">Nenhuma conta aqui.</p>'}</div></section>`});
-  const groups=`<div class="cols2 even"><div>${grp[0]}${grp[1]}</div><div>${grp[2]}</div></div>`;
+  const grp=[['a',cfg.a],['b',cfg.b],['ab','Compartilhadas']].map(([w,l])=>{if(p!=='ab'&&w!=='ab'&&w!==p)return'';const gs=fixed.filter(f=>f.who===w&&activeIn(f,k)),mine=p!=='ab'&&w==='ab';const fs=fixed.filter(f=>f.who===w).sort((a,b)=>(b.kind==='card')-(a.kind==='card'));
+    return`<section class="sec"><div class="sh"><h2><span class="dot" style="background:${pcol(w)};border-radius:50%"></span>${esc(l)}</h2><small>${mine?'sua parte ':''}${R(gs.reduce((s,f)=>s+(mine?part({...f,amt:amtIn(f,k)},p):amtIn(f,k)),0))}</small></div>
+    <div class="list">${fs.length?fs.map(row).join(''):`<p class="empty">${w==='ab'?'Nenhuma conta compartilhada.':'Nenhuma conta só de '+esc(l)+'.'}</p>`}</div></section>`});
+  const groups=(p==='ab'?`<div class="cols2 even">${grp[0]}${grp[1]}</div>`:grp[0]+grp[1])+grp[2];
+  const own=p==='ab'?0:act.filter(f=>f.who===p).reduce((s,f)=>s+f.amt,0);
   const edIdx=ed&&ed.inst&&activeIn(ed,k)?pIdx(ed,k):0,edLeft=edIdx?ed.inst.n-edIdx:0;
   const edFoot=ed?`${edIdx?`<p class="note full">${edLeft?'Faltam '+edLeft+(edLeft===1?' parcela':' parcelas')+', cerca de '+R(edLeft*ed.amt)+'. '+instSub(ed,k)+'.':'Esta é a última parcela.'}</p>`:''}<div class="full mfoot"><button type="button" class="btn link quiet" data-on="${esc(ed.id)}">${ed.on===false?'Reativar':'Pausar'} ${isCard?'cartão':'conta'}</button><button type="button" class="btn link del" data-del="${esc(ed.id)}">Excluir</button></div>`:'';
   const amt0=ed?.amt||0,ra0=ed&&ed.who==='ab'?ratio(ed):fxR;fxR=ra0;
   const pctA=Math.round(ra0*100);
-  app.innerHTML=head('ok',`<div class="lbl">Contas de ${MF[mon]}/${year}</div><div class="big">${R(tot)}</div>
-   <p class="hsub"><span>${esc(cfg.a)} ${R(share('a'))}</span><span>${esc(cfg.b)} ${R(share('b'))}</span></p>`,
+  app.innerHTML=head('ok',`<div class="lbl">${MF[mon]} de ${year} · contas ${p==='ab'?'do casal':'de '+esc(pname(p))}</div><div class="big">${R(p==='ab'?tot:share(p))}</div>
+   <p class="hsub">${p==='ab'?`<span>${esc(cfg.a)} ${R(share('a'))}</span><span>${esc(cfg.b)} ${R(share('b'))}</span>`:`<span>${R(own)} individuais</span><span>${R(share(p)-own)} nas compartilhadas</span>`}</p>`,
    fixed.length?'Cada conta tem dono: '+cfg.a+', '+cfg.b+' ou compartilhada. Cartões guardam os próprios itens, cada um com sua categoria.':'Cadastrem as contas de todo mês e digam de quem é cada uma. Cartão de crédito vira uma conta com os itens dentro.')+
-  `<main class="wrap calm">${calmBar()}${groups}
+  `<main class="wrap calm">${calmBar(true)}${groups}
   <section class="sec" id="fsec"><button type="button" class="addb" id="fopen"><span>+</span>Nova conta</button></section>
   ${modal('mfx',ed?(isCard?'Editar cartão':'Editar conta'):isCard?'Novo cartão de crédito':'Nova conta',`<form class="add" id="ffx" style="border-top:0;padding-top:0">
    ${ed?'':`<div class="full"><div class="seg" id="fkind"><button type="button" data-k="conta" class="${!isCard?'on':''}">Conta</button><button type="button" data-k="card" class="${isCard?'on':''}">Cartão de crédito</button></div></div>`}
@@ -1039,14 +1045,14 @@ function renderFixos(){
       let inst=null;if(fxType==='parc'){inst=readInst('fp');if(!inst)return}
       f={...(ed||{}),id:ed?.id||uid(),name,amt,who:fxWho,cat:ddv('fxc'),on:ed?ed.on!==false:true,order:ed?.order||Date.now(),inst};
       if(ra===null)delete f.ra;else f.ra=ra}
-    const isNew=!ed;
+    const isNew=!ed;if(pv!=='ab'&&f.who!=='ab'&&f.who!==pv)pv=f.who;
     fixed=ed?fixed.map(x=>x.id===f.id?f:x):[...fixed,f];fxEdit=null;fxOpen=false;fxType='mes';fxKind='conta';fxR=.5;
     if(isNew&&f.kind==='card')cardView=f.id;renderFixos();
     try{await db.doc('fixed/'+f.id).set(f);toast(ed?'Alterações salvas':f.kind==='card'?'Cartão criado':'Conta salva')}catch(_){toast('Não consegui salvar')}});
   const rst=()=>{fxEdit=null;fxOpen=false;fxType='mes';fxKind='conta'};
   closers.mfx=()=>{const id=fxEdit;rst();renderFixos();([...app.querySelectorAll('.rowb')].find(b=>id&&(b.dataset.ed||b.dataset.card)===id)||document.getElementById('fopen')).focus({preventScroll:true})};
   const fc=document.getElementById('fcancel');if(fc)fc.addEventListener('click',()=>closers.mfx());
-  const fo=document.getElementById('fopen');if(fo)fo.addEventListener('click',()=>{fxOpen=true;renderFixos();document.getElementById('fxn').focus()});
+  const fo=document.getElementById('fopen');if(fo)fo.addEventListener('click',()=>{fxOpen=true;fxWho=pv;renderFixos();document.getElementById('fxn').focus()});
   app.querySelectorAll('[data-card]').forEach(b=>b.addEventListener('click',()=>{cardView=b.dataset.card;renderFixos();scrollTo(0,0)}));
   app.querySelectorAll('[data-ed]').forEach(b=>b.addEventListener('click',()=>{fxEdit=b.dataset.ed;const f=fixed.find(x=>x.id===fxEdit);fxType=f&&f.inst?'parc':'mes';fxWho=f?.who||'ab';renderFixos();document.getElementById('fxn').focus()}));
   app.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.del,f=fixed.find(x=>x.id===id);
@@ -1054,6 +1060,7 @@ function renderFixos(){
     fixed=fixed.filter(x=>x.id!==id);rst();renderFixos();try{await db.doc('fixed/'+id).delete();toast('Excluído: '+f.name)}catch(_){toast('Não consegui excluir')}}));
   app.querySelectorAll('[data-on]').forEach(c=>c.addEventListener('click',async()=>{const f=fixed.find(x=>x.id===c.dataset.on);f.on=f.on===false;rst();renderFixos();
     try{await db.doc('fixed/'+f.id).set({...f});toast(f.name+(f.on?' está ativa de novo':' foi pausada'))}catch(_){toast('Não consegui salvar')}}));
+  document.getElementById('pvsel').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pv=b.dataset.p;tipI=0;renderFixos()}});
   bindBar();
 }
 function instFields(p,ed,ys){return`<div class="full ig"><div><label for="${p}n">Total de parcelas</label><input class="txt" id="${p}n" data-int inputmode="numeric" placeholder="10" value="${ed?.inst?.n||''}"></div>
