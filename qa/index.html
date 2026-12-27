@@ -343,6 +343,14 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .ystep button:hover{color:var(--ink)}.ystep button:disabled{opacity:.3;cursor:default}.ystep button:focus-visible{outline:3px solid var(--tang)}
 .ystep svg{width:18px;height:18px}.yp svg{transform:rotate(90deg)}.yn svg{transform:rotate(-90deg)}
 .calm .nav2:not(:has(.seg)) .ystep{margin-left:-12px}
+/* quem está vendo: pousa logo acima do sol; em telas estreitas, no canto da linha da marca */
+.who{position:absolute;z-index:5;left:80%;bottom:142px;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(8,28,20,.42)}
+.who button{all:unset;box-sizing:border-box;position:relative;cursor:pointer;padding:5px 11px;border-radius:9px;font-size:13px;font-weight:600;line-height:18px;color:rgba(255,255,255,.84);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .15s,color .15s}
+@media(hover:hover){.who button:not(.on):hover{background:rgba(255,255,255,.14);color:#fff}}
+.who button.on{background:#fffdf7;color:#1b2b25}.who button:focus-visible{outline:3px solid var(--tang);outline-offset:1px}
+@media(max-width:1060px){.who{left:auto;right:max(4vw,16px);bottom:auto;top:14px;transform:none}}
+@media(max-width:600px){.who button{padding:7px 9px;max-width:88px}}
+@media(max-width:360px){header.top:has(.who) .logo{font-size:0}}
 .calm .months{justify-content:space-between;padding-bottom:0}
 .calm .months button{font-weight:500}.calm .months button:first-child{padding-left:0}.calm .months button:last-child{padding-right:0}
 .calm .months button.has:before{display:none}
@@ -827,10 +835,10 @@ const PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" 
 const stampEl=(isNew)=>`<span class="stamp${isNew?' new':''}" aria-hidden="true">PAGO${PAW}</span>`;
 const hdr='y';
 const DECO={y:'<i class="deco sun dk" aria-hidden="true"></i><svg class="deco y dk" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170 C 200 120, 380 200, 600 150 S 1000 90, 1200 140 V220 H0Z" fill="#245a44"/><path d="M0 195 C 260 160, 480 225, 760 180 S 1080 160, 1200 185 V220 H0Z" fill="#2e6d52"/></svg><svg class="deco ym mb" viewBox="0 0 390 200" preserveAspectRatio="none" aria-hidden="true"><circle cx="328" cy="122" r="32" fill="#f07a1a"/><path d="M0 172 C 90 158, 170 168, 240 140 S 340 112, 390 118 V200 H0Z" fill="#245a44"/><path d="M0 188 C 90 176, 180 196, 280 178 S 360 162, 390 166 V200 H0Z" fill="#2e6d52"/></svg>'};
-function head(m,info,line){
+function head(m,info,line,extra=''){
   const fresh=line!==seenLine&&!sayOpen;if(sayOpen)seenLine=line;
   return`<header class="top px8"><div class="phills">${pxHillsC()}</div><div class="wrap"><div class="brand"><span class="logo"><i></i>Bergamota</span></div>
-  <div class="hero solo"><div id="hnum">${info}</div></div></div>
+  <div class="hero solo"><div id="hnum">${info}</div></div></div>${extra}
   <div class="pcatrow"><div class="pcatin">
    <div class="pstage"><button class="pcat" id="catbox" type="button" aria-label="Bergamota: ver comentário" aria-expanded="${sayOpen}" aria-controls="say">${face(m)}<i class="fdot" aria-hidden="true" ${fresh?'':'hidden'}></i></button><div class="pzz" id="pzz" hidden aria-hidden="true"><i>z</i><i>z</i><i>Z</i></div></div>
    <div class="ppaws" id="ppaws" aria-hidden="true">${pxsvg(buildPaws(pxState()))}</div>
@@ -850,10 +858,10 @@ function monthBar(withMonths=true,people=false){
   ${withMonths?`<div class="months" id="mbar">${MN.map((n,i)=>`<button data-m="${i}" class="${i===mon?'on':''} ${months[key(year,i)]?'has':''}">${n}</button>`).join('')}</div>`:''}`
 }
 /* telas calmas: um seletor de ano compacto e meses sem marcadores. Relatórios usa monthBar(false) e stats() */
-function calmBar(people=false){
+const whoSel=()=>`<div class="who" id="pvsel" role="group" aria-label="De quem são os dados">${[['a',cfg.a],['b',cfg.b],['ab','Casal']].map(([v,l])=>`<button type="button" data-p="${v}" aria-pressed="${pv===v}" class="${pv===v?'on':''}">${esc(l)}</button>`).join('')}</div>`;
+function calmBar(){
   const ys=years(),i=ys.indexOf(year),st=(y,l,c)=>`<button type="button" class="${c}" ${y?`data-y="${y}"`:'disabled'} aria-label="${l}">${I.chev}</button>`;
-  return`<div class="nav2">${people?`<div class="seg" id="pvsel" role="group" aria-label="De quem é o mês">${[['a',cfg.a],['b',cfg.b],['ab','Casal']].map(([v,l])=>`<button type="button" data-p="${v}" aria-pressed="${pv===v}" class="${pv===v?'on':''}">${esc(l)}</button>`).join('')}</div>`:''}
-  <div class="ystep" id="yr" role="group" aria-label="Ano">${st(ys[i-1],'Ano anterior','yp')}<b>${year}</b>${st(ys[i+1],'Próximo ano','yn')}</div></div>
+  return`<div class="nav2"><div class="ystep" id="yr" role="group" aria-label="Ano">${st(ys[i-1],'Ano anterior','yp')}<b>${year}</b>${st(ys[i+1],'Próximo ano','yn')}</div></div>
   <div class="months" id="mbar">${MN.map((n,i)=>`<button type="button" data-m="${i}" ${i===mon?'aria-current="true"':''} class="${i===mon?'on':''} ${months[key(year,i)]?'has':''}">${n}</button>`).join('')}</div>`}
 const stats3=(v,ed)=>{const D={inc:'#f6bd3c',gasto:'var(--red)',save:'var(--leaf)'},dt=f=>`<i class="sdot" style="background:${D[f]}" aria-hidden="true"></i>`,it=(f,val,l)=>ed?`<label class="stat ed"><span>${dt(f)}${l}${I.pen}</span><span class="sin"><i>R$</i><input id="${f}-${ed}" data-money inputmode="numeric" autocomplete="off" aria-label="${l}" value="${val?n2(val):''}" placeholder="0,00"></span></label>`:`<div class="stat"><span>${dt(f)}${l}</span><b>${R(val)}</b></div>`;
   return it('inc',v.inc,'Recebido')+`<div class="stat"><span>${dt('gasto')}Gastos</span><b id="st-g">${R(v.gasto)}</b></div>`+it('save',v.sv,'Guardado')+`<div class="stat sb ${v.sobra<0?'neg':''}" id="st-sw"><span>Sobra</span><b id="st-s">${R(v.sobra)}</b></div>`};
@@ -918,7 +926,7 @@ function renderMes(){
      ${extraSec(c.ex,c.es,true,'ab')}
      <section class="sec"><div class="sh"><h2>Anotações do mês</h2></div><textarea class="txt" id="note" aria-label="Anotações do mês" placeholder="Escreva aqui">${esc(m.note)}</textarea></section>`;
   }
-  app.innerHTML=head(feel(v),heroMes(c),mood(c,p))+`<main class="wrap calm">${calmBar(true)}${body}</main>`;
+  app.innerHTML=head(feel(v),heroMes(c),mood(c,p),whoSel())+`<main class="wrap calm">${calmBar()}${body}</main>`;
   bindMes(k);
 }
 function edit(k,fn){
@@ -1006,8 +1014,8 @@ function renderFixos(){
   const pctA=Math.round(ra0*100);
   app.innerHTML=head('ok',`<div class="lbl">${MF[mon]} de ${year} · contas ${p==='ab'?'do casal':'de '+esc(pname(p))}</div><div class="big">${R(p==='ab'?tot:share(p))}</div>
    <p class="hsub">${p==='ab'?`<span>${esc(cfg.a)} ${R(share('a'))}</span><span>${esc(cfg.b)} ${R(share('b'))}</span>`:`<span>${R(own)} individuais</span><span>${R(share(p)-own)} nas compartilhadas</span>`}</p>`,
-   fixed.length?'Cada conta tem dono: '+cfg.a+', '+cfg.b+' ou compartilhada. Cartões guardam os próprios itens, cada um com sua categoria.':'Cadastrem as contas de todo mês e digam de quem é cada uma. Cartão de crédito vira uma conta com os itens dentro.')+
-  `<main class="wrap calm">${calmBar(true)}${groups}
+   fixed.length?'Cada conta tem dono: '+cfg.a+', '+cfg.b+' ou compartilhada. Cartões guardam os próprios itens, cada um com sua categoria.':'Cadastrem as contas de todo mês e digam de quem é cada uma. Cartão de crédito vira uma conta com os itens dentro.',whoSel())+
+  `<main class="wrap calm">${calmBar()}${groups}
   <section class="sec" id="fsec"><button type="button" class="addb" id="fopen"><span>+</span>Nova conta</button></section>
   ${modal('mfx',ed?(isCard?'Editar cartão':'Editar conta'):isCard?'Novo cartão de crédito':'Nova conta',`<form class="add" id="ffx" style="border-top:0;padding-top:0">
    ${ed?'':`<div class="full"><div class="seg" id="fkind"><button type="button" data-k="conta" class="${!isCard?'on':''}">Conta</button><button type="button" data-k="card" class="${isCard?'on':''}">Cartão de crédito</button></div></div>`}
