@@ -495,11 +495,11 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 {
 const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MF=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const CATS=['Mercado','Casa','Contas','Lazer','Restaurantes','Transporte','Saúde','Beleza','Pets','Presentes','Outros'];
-const FCATS=['Moradia','Financiamento','Contas','Assinaturas','Transporte','Saúde','Beleza','Educação','Seguros','Pets','Outros'];
+const CATS=['Mercado','Casa','Contas','Lazer','Restaurantes','Transporte','Saúde','Beleza','Roupas','Pets','Presentes','Outros'];
+const FCATS=['Moradia','Financiamento','Contas','Assinaturas','Transporte','Saúde','Beleza','Roupas','Educação','Seguros','Pets','Outros'];
 const ICATS=[...new Set([...CATS,...FCATS])].filter(c=>!['Contas','Moradia','Financiamento','Outros'].includes(c)).concat('Outros');
 const CC={Mercado:'#c0392b',Casa:'#1f7a55',Contas:'#b7791f',Lazer:'#6b5bd2',Restaurantes:'#d35a7a',Transporte:'#2f7fd1',Saúde:'#e0673a',Pets:'#f07a1a',Presentes:'#b2498f',Outros:'#7c847f',
-  Beleza:'#f291bd',Moradia:'#1f7a55',Financiamento:'#0f766e',Assinaturas:'#6b5bd2',Educação:'#2f7fd1',Seguros:'#4a6b8a','Cartões de crédito':'#f07a1a','Cartão de crédito':'#f07a1a'};
+  Beleza:'#f291bd',Roupas:'#22a6b8',Moradia:'#1f7a55',Financiamento:'#0f766e',Assinaturas:'#6b5bd2',Educação:'#2f7fd1',Seguros:'#4a6b8a','Cartões de crédito':'#f07a1a','Cartão de crédito':'#f07a1a'};
 const ccol=c=>CC[c]||'#7c847f';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1184,13 +1184,14 @@ const FATRULES=[
  [/\b(salao|barbearia|barber\w*|cabelo|cabeleireir\w*|manicure|esmalteria|estetica|depil\w*|espaco ?laser|sephora|boticario|natura|avon|quem disse berenice|eudora|beleza|beauty|perfum\w*|cosmetic\w*|sobrancelha\w*|epoca cosmeticos)\b/,'Beleza'],
  [/\b(super ?mercado\w*|supermerc\w*|mercado(?! ?(livre|pago))|mercadinho|merc|hiper\w*|carrefour|pao de acucar|assai|atacad\w*|extra|dia brasil|zaffari|bourbon|angeloni|bistek|sams club|sam s club|costco|hortifrut\w*|sacolao|quitanda|acougue|emporio|minuto pa|oxxo|big|st marche|natural da terra|swift|padaria|panificadora)\b/,'Mercado'],
  [/\b(restaurante|rest|lanch\w*|burger\w*|burguer\w*|hamburg\w*|mc ?donald\w*|arcos dourados|bk|subway|pizz\w*|sushi|temaki\w*|outback|coco bambu|starbucks|cafe\w*|coffee|confeitaria|doceria|sorvet\w*|gelat\w*|bar|boteco|choperia|cervejaria|churrasc\w*|grill|cantina|bistro|habibs|spoleto|giraffas|kfc|popeyes|acai|food|cacau show|kopenhagen)\b/,'Restaurantes'],
+ [/\b(renner|riachuelo|c a modas|cea modas|zara|hering|marisa|pernambucanas|h m|shein|farm|animale|reserva|osklen|levis|levi s|calvin klein|tommy|lacoste|youcom|forever 21|insider|lupo|hope|intimissimi|arezzo|schutz|havaianas|melissa|vans|converse|nike|adidas|puma|olympikus|mizuno|centauro|netshoes|decathlon|track field|roupa\w*|modas?|vestuario|calcado\w*|sapat\w*|tenis|boutique|jeans|lingerie)\b/,'Roupas'],
  [/\b(cinema|cinemark|cinepolis|kinoplex|uci|ingresso\w*|sympla|eventim|ticket\w*|teatro|show|parque|airbnb|booking|hotel|hotei\w*|pousada|decolar|latam|gol linhas|gol|azul linhas|azul|cvc|hurb|123 ?milhas|museu|bowling|livraria)\b/,'Lazer'],
  [/\b(escola|colegio|faculdade|universidade|curso\w*|udemy|alura|coursera|hotmart|wizard|cultura inglesa|duolingo|papelaria|kalunga|rocketseat)\b/,'Educação'],
  [/\b(seguro\w*|seguradora|porto seguro|tokio marine|azul seguros|allianz|mapfre|sulamerica|youse)\b/,'Seguros'],
  [/\b(leroy|leroy merlin|telha ?norte|c c casa|tok ?stok|etna|mobly|madeira ?madeira|camicado|casas bahia|ponto frio|magazine luiza|magalu|ferragen\w*|material de construcao|moveis|colchoes|ikea|eletrolux|lavanderia)\b/,'Casa'],
  [/\b(vivo|claro|tim|oi|telefonica|net servicos|enel|cpfl|cemig|copel|celesc|light|sabesp|corsan|sanepar|comgas|internet|telecom\w*)\b/,'Contas'],
  [/\b(presente\w*|floricultura|flores|giuliana)\b/,'Presentes']];
-const FATHINT=[[/veicul/,'Transporte'],[/moradia/,'Casa'],[/hobby|recreac/,'Lazer'],[/supermerc|mercado|mercearia|grocer/,'Mercado'],[/restaurant|aliment|bares|lanch|refeic/,'Restaurantes'],[/transport|combust|posto|veicul|automo|mobilid/,'Transporte'],[/saude|farmac|drog|medic|hospital/,'Saúde'],[/beleza|estetic|cosmet|cuidados pessoais/,'Beleza'],[/\bpet|animal|veterin/,'Pets'],[/educa|livr/,'Educação'],[/assinat|streaming|servicos digitais|software/,'Assinaturas'],[/lazer|entreten|viage|turism|hote|companhias? aerea/,'Lazer'],[/casa|moveis|construc|eletrodom|\blar\b/,'Casa'],[/segur/,'Seguros'],[/telecom|telefon|energia|\bagua\b/,'Contas'],[/presente|flor/,'Presentes']];
+const FATHINT=[[/vestuario|roupa|calcad|\bmoda/,'Roupas'],[/veicul/,'Transporte'],[/moradia/,'Casa'],[/hobby|recreac/,'Lazer'],[/supermerc|mercado|mercearia|grocer/,'Mercado'],[/restaurant|aliment|bares|lanch|refeic/,'Restaurantes'],[/transport|combust|posto|veicul|automo|mobilid/,'Transporte'],[/saude|farmac|drog|medic|hospital/,'Saúde'],[/beleza|estetic|cosmet|cuidados pessoais/,'Beleza'],[/\bpet|animal|veterin/,'Pets'],[/educa|livr/,'Educação'],[/assinat|streaming|servicos digitais|software/,'Assinaturas'],[/lazer|entreten|viage|turism|hote|companhias? aerea/,'Lazer'],[/casa|moveis|construc|eletrodom|\blar\b/,'Casa'],[/segur/,'Seguros'],[/telecom|telefon|energia|\bagua\b/,'Contas'],[/presente|flor/,'Presentes']];
 const fatRule=(d,l)=>{const n=fnorm(d),x=l.find(r=>r[0].test(n));return x?x[1]:''};
 /* números e datas nos formatos dos bancos */
 function fatNum(s){s=String(s??'').replace(/[−–]/g,'-').trim();if(!/\d/.test(s))return null;const neg=/-|\(\s*[\d.,]+\s*\)|\d\s*(CR|C)\s*$/.test(s);let d=s.replace(/[^\d.,]/g,'');
