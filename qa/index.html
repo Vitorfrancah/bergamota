@@ -487,11 +487,11 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 {
 const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MF=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const CATS=['Mercado','Casa','Contas','Lazer','Restaurantes','Transporte','Saúde','Pets','Presentes','Outros'];
-const FCATS=['Moradia','Financiamento','Contas','Assinaturas','Transporte','Saúde','Educação','Seguros','Pets','Outros'];
+const CATS=['Mercado','Casa','Contas','Lazer','Restaurantes','Transporte','Saúde','Beleza','Pets','Presentes','Outros'];
+const FCATS=['Moradia','Financiamento','Contas','Assinaturas','Transporte','Saúde','Beleza','Educação','Seguros','Pets','Outros'];
 const ICATS=[...new Set([...CATS,...FCATS])].filter(c=>!['Contas','Moradia','Financiamento','Outros'].includes(c)).concat('Outros');
 const CC={Mercado:'#c0392b',Casa:'#1f7a55',Contas:'#b7791f',Lazer:'#6b5bd2',Restaurantes:'#d35a7a',Transporte:'#2f7fd1',Saúde:'#e0673a',Pets:'#f07a1a',Presentes:'#b2498f',Outros:'#7c847f',
-  Moradia:'#1f7a55',Financiamento:'#0f766e',Assinaturas:'#6b5bd2',Educação:'#2f7fd1',Seguros:'#4a6b8a','Cartões de crédito':'#f07a1a','Cartão de crédito':'#f07a1a'};
+  Beleza:'#f291bd',Moradia:'#1f7a55',Financiamento:'#0f766e',Assinaturas:'#6b5bd2',Educação:'#2f7fd1',Seguros:'#4a6b8a','Cartões de crédito':'#f07a1a','Cartão de crédito':'#f07a1a'};
 const ccol=c=>CC[c]||'#7c847f';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
