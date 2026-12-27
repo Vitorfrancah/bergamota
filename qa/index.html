@@ -1190,7 +1190,7 @@ const FATRULES=[
  [/\b(leroy|leroy merlin|telha ?norte|c c casa|tok ?stok|etna|mobly|madeira ?madeira|camicado|casas bahia|ponto frio|magazine luiza|magalu|ferragen\w*|material de construcao|moveis|colchoes|ikea|eletrolux|lavanderia)\b/,'Casa'],
  [/\b(vivo|claro|tim|oi|telefonica|net servicos|enel|cpfl|cemig|copel|celesc|light|sabesp|corsan|sanepar|comgas|internet|telecom\w*)\b/,'Contas'],
  [/\b(presente\w*|floricultura|flores|giuliana)\b/,'Presentes']];
-const FATHINT=[[/supermerc|mercado|mercearia|grocer/,'Mercado'],[/restaurant|aliment|bares|lanch|refeic/,'Restaurantes'],[/transport|combust|posto|veicul|automo|mobilid/,'Transporte'],[/saude|farmac|drog|medic|hospital/,'Saúde'],[/beleza|estetic|cosmet|cuidados pessoais/,'Beleza'],[/\bpet|animal|veterin/,'Pets'],[/educa|livr/,'Educação'],[/assinat|streaming|servicos digitais|software/,'Assinaturas'],[/lazer|entreten|viage|turism|hote|companhias? aerea/,'Lazer'],[/casa|moveis|construc|eletrodom|\blar\b/,'Casa'],[/segur/,'Seguros'],[/telecom|telefon|energia|\bagua\b/,'Contas'],[/presente|flor/,'Presentes']];
+const FATHINT=[[/veicul/,'Transporte'],[/moradia/,'Casa'],[/hobby|recreac/,'Lazer'],[/supermerc|mercado|mercearia|grocer/,'Mercado'],[/restaurant|aliment|bares|lanch|refeic/,'Restaurantes'],[/transport|combust|posto|veicul|automo|mobilid/,'Transporte'],[/saude|farmac|drog|medic|hospital/,'Saúde'],[/beleza|estetic|cosmet|cuidados pessoais/,'Beleza'],[/\bpet|animal|veterin/,'Pets'],[/educa|livr/,'Educação'],[/assinat|streaming|servicos digitais|software/,'Assinaturas'],[/lazer|entreten|viage|turism|hote|companhias? aerea/,'Lazer'],[/casa|moveis|construc|eletrodom|\blar\b/,'Casa'],[/segur/,'Seguros'],[/telecom|telefon|energia|\bagua\b/,'Contas'],[/presente|flor/,'Presentes']];
 const fatRule=(d,l)=>{const n=fnorm(d),x=l.find(r=>r[0].test(n));return x?x[1]:''};
 /* números e datas nos formatos dos bancos */
 function fatNum(s){s=String(s??'').replace(/[−–]/g,'-').trim();if(!/\d/.test(s))return null;const neg=/-|\(\s*[\d.,]+\s*\)|\d\s*(CR|C)\s*$/.test(s);let d=s.replace(/[^\d.,]/g,'');
@@ -1202,7 +1202,7 @@ function fatDate(s,k){s=String(s||'').trim();let m=s.match(/^(\d{4})[-/](\d{2})[
   if(!d||!mo||d>31||mo>12)return'';const[ky,km]=k.split('-').map(Number);y=y?(+y<100?2000+ +y:+y):mo>km+1?ky-1:ky;
   return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 /* parcela no fim ou no meio da descrição */
-function fatParc(desc,col){const t=s=>{const m=String(s||'').match(/(?:parcela|parc\.?|pcl)\s*(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})/i)||String(s||'').match(/(?:^|[\s(-])(\d{1,2})\s*(?:\/|\sde\s)\s*(\d{1,2})\)?\s*$/i);
+function fatParc(desc,col){const t=s=>{const m=String(s||'').match(/(?:parcela|parc\.?|pcl)\s*(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})/i)||String(s||'').match(/(?:^|[\s(-])(\d{1,2})\s*(?:\/|\sde\s)\s*(\d{1,2})\)?\s*$/i)||String(s||'').match(/(?<=[a-z*.])(\d{2})\/(\d{2})\s*$/i);
     return m&&+m[2]>1&&+m[2]<=72&&+m[1]>=1&&+m[1]<=+m[2]?{p:[+m[1],+m[2]],i:m.index,l:m[0].length}:null};
   const c=t(col);if(c)return{desc,p:c.p};const a=t(desc);return a?{desc:(desc.slice(0,a.i)+' '+desc.slice(a.i+a.l)).trim(),p:a.p}:{desc,p:null}}
 function fatCsv(t,k){
@@ -1222,21 +1222,26 @@ function fatOfx(t,k){const seen=new Set(),out=[];for(const b of t.split(/<STMTTR
     const id=g('FITID'),v=fatNum(g('TRNAMT')),desc=g('MEMO')||g('NAME'),sig=id+'|'+v+'|'+desc;if(v==null||!desc||id&&seen.has(sig))continue;seen.add(sig);out.push({date:fatDate(g('DTPOSTED'),k),desc,amt:v,ty:g('TRNTYPE').toUpperCase(),stt:'',hint:'',pc:''})}
   if(out.some(x=>x.amt<0))out.forEach(x=>x.amt=-x.amt);else out.forEach(x=>{if(/CREDIT|PAYMENT/.test(x.ty))x.amt=-x.amt});return out}
 const FATD='(?:\\d{2}\\/\\d{2}(?:\\/\\d{2,4})?|\\d{1,2}\\s(?:de\\s)?(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\\.?(?:\\s(?:de\\s)?\\d{4})?)',FATV='[-−+]?\\s?(?:(?:R\\$|US\\$|U\\$)\\s?)?[-−]?\\s?\\d{1,3}(?:\\.\\d{3})*,\\d{2}(?:\\s?-(?!\\d)|\\s?CR?\\b)?';
-function fatText(lines,k){const out=[];let fut=false;
+function fatText(lines,k){const out=[];let fut=false,last=null;
   for(const l0 of lines){const l=l0.replace(/\s+/g,' ').trim(),n=fnorm(l);
+    if(/^total (para|das|de) (as )?(proximas|demais) faturas/.test(n)){fut=false;continue}
     if(/proximas faturas|lancamentos futuros|compras parceladas a vencer|parcelas futuras/.test(n)){fut=true;continue}
     if(fut&&/^(lancamentos|transacoes|compras|despesas|cartao|pagamentos)\b/.test(n)&&!/futur|proxim|vencer/.test(n))fut=false;
     if(fut)continue;
-    const re=new RegExp('(?:^|\\s)('+FATD+')\\s+(?:'+FATD+'\\s+)?(\\S.*?)\\s+('+FATV+'(?:\\s+'+FATV+')*)(?=\\s|$)','gi');let m;
+    const iof=l.match(/^(?:repasse de )?iof\b.*?(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/i);if(iof){if(fatNum(iof[1]))out.push({date:out.length?out[out.length-1].date:'',desc:'IOF de compra internacional',amt:fatNum(iof[1]),stt:'',hint:'',pc:''});last=null;continue}
+    if(last&&!/\d,\d{2}/.test(l)&&/^[a-zà-ú]/i.test(l)&&l.length<60){if(!last.hint)last.hint=l.split(/\s*[.·]\s*/)[0];last=null;continue}
+    last=null;const re=new RegExp('(?:^|\\s)('+FATD+')\\s+(?:'+FATD+'\\s+)?(\\S.*?)\\s+('+FATV+'(?:\\s+'+FATV+')*)(?=\\s|$)','gi');let m;
     while(m=re.exec(l)){const ds=m[2].replace(/^[•*.\s]*\d{4}\s+(?=\D)/,'').replace(/^[•*\s]+/,'').replace(/\s+(BR|BRA)$/i,'');if(!/[a-z]{2}/i.test(ds)||/vencimento|limite|pagamento minimo|^total|^saldo (?!anterior)|^ate |juros ao mes|cet /.test(fnorm(ds)))continue;
-      const vs=m[3].match(new RegExp(FATV,'gi')).map(fatNum).filter(v=>v);if(!vs.length)continue;out.push({date:fatDate(m[1],k),desc:ds,amt:vs[vs.length-1],stt:'',hint:'',pc:''})}}
+      const vs=m[3].match(new RegExp(FATV,'gi')).map(fatNum).filter(v=>v);if(!vs.length)continue;out.push({date:fatDate(m[1],k),desc:ds,amt:vs[vs.length-1],stt:'',hint:'',pc:''});last=out[out.length-1]}}
   return out}
 async function fatPdf(buf,k,pw){
   const at=p=>new URL('vendor/'+p,document.baseURI).href;await import(at('pdf.worker.min.js'));const lib=await import(at('pdf.min.js'));lib.GlobalWorkerOptions.workerSrc=at('pdf.worker.min.js');
   const doc=await lib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false,password:pw||undefined}).promise,lines=[];
   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),W=pg.view[2]-pg.view[0],it=(await pg.getTextContent()).items.filter(x=>x.str&&x.str.trim()).map(x=>({x:x.transform[4]-pg.view[0],y:x.transform[5],w:x.width,s:x.str}));
-    const dx=it.filter(x=>x.x>W*.4&&new RegExp('^'+FATD,'i').test(x.s.trim())),lx=it.filter(x=>x.x<W*.3&&new RegExp('^'+FATD,'i').test(x.s.trim()));
-    const cut=dx.length>2&&lx.length>2?Math.min(...dx.map(x=>x.x))-3:Infinity;
+    const isD=x=>new RegExp('^'+FATD,'i').test(x.s.trim()),isV=x=>/\d,\d{2}/.test(x.s),dx=it.filter(x=>x.x>W*.4&&isD(x)),lx=it.filter(x=>x.x<W*.4&&isD(x));
+    // segunda coluna de verdade: na mesma linha, o que vem antes já terminou em valor (senão é a parcela 03/10 da própria compra)
+    const col2=dx.filter(d=>{const l=it.filter(x=>Math.abs(x.y-d.y)<=3&&x.x<d.x-1);return!l.some(isD)||l.some(isV)}),ttl=it.find(x=>x.x>W*.42&&/pr[oó]ximas faturas|^lan[cç]amentos/i.test(x.s.trim()));
+    const cut=col2.length&&lx.length&&(col2.length>2||ttl)?Math.min(...col2.map(x=>x.x),ttl?ttl.x:Infinity)-3:Infinity;
     for(const col of[it.filter(x=>x.x<cut),it.filter(x=>x.x>=cut)]){col.sort((a,b)=>b.y-a.y||a.x-b.x);let cur=[],y=null;const push=()=>{if(cur.length){cur.sort((a,b)=>a.x-b.x);let s='',e=null;for(const c of cur){s+=(e!=null&&c.x-e>1?' ':'')+c.s;e=c.x+c.w}lines.push(s)}cur=[]};
       for(const c of col){if(y==null||Math.abs(c.y-y)>3){push();y=c.y}cur.push(c)}push()}}
   const all=lines.join('\n'),tm=all.replace(/\s+/g,' ').match(/(?:valor )?total (?:d[ae]sta |d[ae] sua |d[ae] )?fatura(?! anterior)(?: atual)?[^\d]{0,30}(\d{1,3}(?:\.\d{3})*,\d{2})/i);
@@ -1289,7 +1294,7 @@ const fatTotal=im=>r2(im.tx.filter(t=>t.st!=='skip').reduce((s,t)=>s+t.amt,0));
 let imp=null,impErr='',impBusy=false,impPw=null;
 async function fatOpen(file,f,k,pw){
   impErr='';impBusy=true;impPw=null;renderFixos();
-  try{const r=await fatRead(file,k,pw);if(!r.tx.length)impErr=r.empty?'Este PDF é uma imagem, sem texto para ler. Baixe a fatura pelo app ou site do banco e tente de novo.':'Não reconheci as compras neste arquivo. Se o banco oferecer CSV ou OFX, tente um deles.';
+  try{const r=await fatRead(file,k,pw);if(!r.tx.length)impErr=r.empty?'Este PDF é uma imagem, sem texto para ler. Baixe a fatura pelo app ou site do banco e tente de novo.':'Não reconheci as compras neste arquivo. Confira se é a fatura completa em PDF. Se o banco oferecer CSV ou OFX, também serve.';
     else{imp={f:f.id,k,raw:r.tx,said:r.said,...fatCheck(r.tx,f,k)}}}
   catch(e){if(e&&e.name==='PasswordException')impPw={file,f:f.id,k,bad:!!pw};
     else{console.error('[fatura]',e);impErr=e.message==='excel'?'Planilha do Excel não funciona aqui. Baixe a fatura em PDF, CSV ou OFX.':e.message==='grande'?'Arquivo grande demais para uma fatura. Confira se é o arquivo certo.':'Não consegui abrir este arquivo. Tente a fatura em PDF, CSV ou OFX.'}}
