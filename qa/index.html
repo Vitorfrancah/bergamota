@@ -343,6 +343,9 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .ystep button:hover{color:var(--ink)}.ystep button:disabled{opacity:.3;cursor:default}.ystep button:focus-visible{outline:3px solid var(--tang)}
 .ystep svg{width:18px;height:18px}.yp svg{transform:rotate(90deg)}.yn svg{transform:rotate(-90deg)}
 .calm .nav2:not(:has(.seg)) .ystep{margin-left:-12px}
+/* linha fechada: pausadas e quitadas */
+.rowb.arq{border-top:0;color:var(--mut)}.rowb.arq .v{font-weight:500}.rowb.arq .go svg,.rowb.arq:hover .go svg{transform:rotate(0);transition:transform .2s}.rowb.arq:hover .go{transform:none}.rowb.arq[aria-expanded=true] .go svg{transform:rotate(180deg)}.arqs .list{padding-top:4px}
+@media(prefers-reduced-motion:reduce){.rowb.arq .go svg{transition:none}}
 /* conferir fatura */
 .imp{padding-bottom:40px}.inote{margin:2px 0 8px;font-size:14px}.ibar{max-width:none!important;height:10px!important;margin:4px 0 12px!important}.ileg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}.ileg b{font-weight:600;color:var(--ink)}
 .calm.imp .row.plain.ig{grid-template-columns:minmax(0,1fr) 172px 112px 32px;gap:12px;padding:8px 0}.calm.imp .row.plain.ig>.v{grid-column:auto}.calm.imp .row.plain.im{grid-template-columns:minmax(0,1fr) minmax(0,300px);padding:8px 0}
@@ -1008,13 +1011,16 @@ function renderFixos(){
   const p=pv;
   const split=f=>{if(f.who!=='ab')return'';if(p!=='ab')return' · '+partTxt({...f,amt:amtIn(f,k)},p);const a=Math.round(ratio(f)*100);return a===50?' · metade cada um':' · '+esc(cfg.a)+' '+a+'%, '+esc(cfg.b)+' '+(100-a)+'%'};
   const row=f=>{const card=f.kind==='card',cm=card?cardMonth(f,k):null,on=activeIn(f,k),parc=f.inst&&on&&f.inst.n>1,idx=pIdx(f,k);
-    const sub=f.on===false?'Pausada':card?(cm.bill!=null?'Fatura lançada':'Fatura estimada')+split(f):cdot(f.cat)+esc(f.cat)+(parc?' · <span class="nw">parcela '+idx+' de '+f.inst.n+'</span>':f.inst?' · '+instSub(f,k):'')+split(f);
+    const sub=!on?(card?'':cdot(f.cat)+esc(f.cat)+' · ')+(f.on===false?'Pausad'+(card?'o':'a'):instSub(f,k))+(p==='ab'?' · '+esc(f.who==='ab'?'Compartilhada':pname(f.who)):f.who==='ab'?' · Compartilhada':''):card?(cm.bill!=null?'Fatura lançada':'Fatura estimada')+split(f):cdot(f.cat)+esc(f.cat)+(parc?' · <span class="nw">parcela '+idx+' de '+f.inst.n+'</span>':f.inst?' · '+instSub(f,k):'')+split(f);
     const cs={};if(card)cm.all.forEach(i=>cs[i.cat||'Outros']=(cs[i.cat||'Outros']||0)+i.amt);const ce=Object.entries(cs).sort((a,b)=>b[1]-a[1]);
     return`<button type="button" class="rowb ${on?'':'off'}" ${card?'data-card':'data-ed'}="${esc(f.id)}"><span class="nm"><span>${card?`<i class="cico" aria-hidden="true">${I.card}</i>`:''}${esc(f.name)}</span><small>${sub}</small>${parc?`<span class="prog" aria-hidden="true"><i style="width:${idx/f.inst.n*100}%"></i></span>`:''}${ce.length&&cm.total?`<span class="cbar" aria-hidden="true">${ce.map(([c,v])=>`<i style="width:${v/cm.total*100}%;background:${ccol(c)}" title="${esc(c)}"></i>`).join('')}</span>`:''}</span><span class="v">${R(card?cm.total:f.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
-  const grp=[['a',cfg.a],['b',cfg.b],['ab','Compartilhadas']].map(([w,l])=>{if(p!=='ab'&&w!=='ab'&&w!==p)return'';const gs=fixed.filter(f=>f.who===w&&activeIn(f,k)),mine=p!=='ab'&&w==='ab';const fs=fixed.filter(f=>f.who===w).sort((a,b)=>(b.kind==='card')-(a.kind==='card'));
+  const grp=[['a',cfg.a],['b',cfg.b],['ab','Compartilhadas']].map(([w,l])=>{if(p!=='ab'&&w!=='ab'&&w!==p)return'';const gs=fixed.filter(f=>f.who===w&&activeIn(f,k)),mine=p!=='ab'&&w==='ab';const has=fixed.some(f=>f.who===w),fs=gs.slice().sort((a,b)=>(b.kind==='card')-(a.kind==='card'));
     return`<section class="sec"><div class="sh"><h2><span class="dot" style="background:${pcol(w)};border-radius:50%"></span>${esc(l)}</h2><small>${mine?'sua parte ':''}${R(gs.reduce((s,f)=>s+(mine?part({...f,amt:amtIn(f,k)},p):amtIn(f,k)),0))}</small></div>
-    <div class="list">${fs.length?fs.map(row).join(''):`<p class="empty">${w==='ab'?'Nenhuma conta compartilhada.':'Nenhuma conta só de '+esc(l)+'.'}</p>`}</div></section>`});
+    <div class="list">${fs.length?fs.map(row).join(''):`<p class="empty">${has?'Nenhuma conta neste mês.':w==='ab'?'Nenhuma conta compartilhada.':'Nenhuma conta só de '+esc(l)+'.'}</p>`}</div></section>`});
   const groups=(p==='ab'?`<div class="cols2 even">${grp[0]}${grp[1]}</div>`:grp[0]+grp[1])+grp[2];
+  const offs=fixed.filter(f=>!activeIn(f,k)&&(p==='ab'||f.who===p||f.who==='ab')),st=f=>f.on===false?0:pIdx(f,k)>f.inst.n?1:2,has=n=>offs.some(f=>st(f)===n);
+  const arqT=[['pausadas',0],['quitadas',1],['futuras',2]].filter(x=>has(x[1])).map(x=>x[0]).join(', ').replace(/, ([^,]*)$/,' e $1').replace(/^./,c=>c.toUpperCase());
+  const arq=arqSec(arqT,offs.sort((a,b)=>st(a)-st(b)).map(row));
   const own=p==='ab'?0:act.filter(f=>f.who===p).reduce((s,f)=>s+f.amt,0);
   const edIdx=ed&&ed.inst&&activeIn(ed,k)?pIdx(ed,k):0,edLeft=edIdx?ed.inst.n-edIdx:0;
   const edFoot=ed?`${edIdx?`<p class="note full">${edLeft?'Faltam '+edLeft+(edLeft===1?' parcela':' parcelas')+', cerca de '+R(edLeft*ed.amt)+'. '+instSub(ed,k)+'.':'Esta é a última parcela.'}</p>`:''}<div class="full mfoot"><button type="button" class="btn link quiet" data-on="${esc(ed.id)}">${ed.on===false?'Reativar':'Pausar'} ${isCard?'cartão':'conta'}</button><button type="button" class="btn link del" data-del="${esc(ed.id)}">Excluir</button></div>`:'';
@@ -1025,6 +1031,7 @@ function renderFixos(){
    fixed.length?'Cada conta tem dono: '+cfg.a+', '+cfg.b+' ou compartilhada. Cartões guardam os próprios itens, cada um com sua categoria.':'Cadastrem as contas de todo mês e digam de quem é cada uma. Cartão de crédito vira uma conta com os itens dentro.',whoSel())+
   `<main class="wrap calm">${calmBar()}${groups}
   <section class="sec" id="fsec"><button type="button" class="addb" id="fopen"><span>+</span>Nova conta</button></section>
+  ${arq}
   ${modal('mfx',ed?(isCard?'Editar cartão':'Editar conta'):isCard?'Novo cartão de crédito':'Nova conta',`<form class="add" id="ffx" style="border-top:0;padding-top:0">
    ${ed?'':`<div class="full"><div class="seg" id="fkind"><button type="button" data-k="conta" class="${!isCard?'on':''}">Conta</button><button type="button" data-k="card" class="${isCard?'on':''}">Cartão de crédito</button></div></div>`}
    <div class="full" style="display:flex;gap:10px 16px;flex-wrap:wrap"><div><span class="fl">De quem é</span><div class="seg" id="fwho">${[['a',cfg.a],['b',cfg.b],['ab','Compartilhada']].map(([w,l])=>`<button type="button" data-w="${w}" class="${fxWho===w?'on':''}"><i class="sw" style="background:${pcol(w)}"></i>${esc(l)}</button>`).join('')}</div></div>
@@ -1063,7 +1070,7 @@ function renderFixos(){
       if(ra===null)delete f.ra;else f.ra=ra}
     const isNew=!ed;if(pv!=='ab'&&f.who!=='ab'&&f.who!==pv)pv=f.who;
     fixed=ed?fixed.map(x=>x.id===f.id?f:x):[...fixed,f];fxEdit=null;fxOpen=false;fxType='mes';fxKind='conta';fxR=.5;
-    if(isNew&&f.kind==='card')cardView=f.id;renderFixos();
+    if(isNew&&f.kind==='card')cardView=f.id;else if(isNew&&!activeIn(f,k))arqO.c=true;renderFixos();
     try{await db.doc('fixed/'+f.id).set(f);toast(ed?'Alterações salvas':f.kind==='card'?'Cartão criado':'Conta salva')}catch(_){toast('Não consegui salvar')}});
   const rst=()=>{fxEdit=null;fxOpen=false;fxType='mes';fxKind='conta'};
   closers.mfx=()=>{const id=fxEdit;rst();renderFixos();([...app.querySelectorAll('.rowb')].find(b=>id&&(b.dataset.ed||b.dataset.card)===id)||document.getElementById('fopen')).focus({preventScroll:true})};
@@ -1077,7 +1084,7 @@ function renderFixos(){
   app.querySelectorAll('[data-on]').forEach(c=>c.addEventListener('click',async()=>{const f=fixed.find(x=>x.id===c.dataset.on);f.on=f.on===false;rst();renderFixos();
     try{await db.doc('fixed/'+f.id).set({...f});toast(f.name+(f.on?' está ativa de novo':' foi pausada'))}catch(_){toast('Não consegui salvar')}}));
   document.getElementById('pvsel').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pv=b.dataset.p;tipI=0;renderFixos()}});
-  bindBar();
+  arqBind();bindBar();
 }
 function instFields(p,ed,ys){return`<div class="full ig"><div><label for="${p}n">Total de parcelas</label><input class="txt" id="${p}n" data-int inputmode="numeric" placeholder="10" value="${ed?.inst?.n||''}"></div>
    <div><label for="${p}i">Parcela nº</label><input class="txt" id="${p}i" data-int inputmode="numeric" placeholder="1" value="${ed?.inst?.at||''}"></div>
@@ -1087,18 +1094,22 @@ function readInst(p){const n=+document.getElementById(p+'n').value,at=+document.
   if(!n){toast('Informe o total de parcelas');return null}if(at>n){toast('A parcela não pode ser maior que o total');return null}
   return{n,at,ref:key(+ddv(p+'y'),+ddv(p+'m'))}}
 
+/* o que não vale no mês fica guardado numa linha fechada no fim da página */
+let arqO={};const arqK=()=>cardView||'c';
+const arqSec=(title,rows)=>rows.length?`<section class="sec arqs"><button type="button" class="rowb arq" id="arq" aria-expanded="${!!arqO[arqK()]}" aria-controls="arql"><span class="nm"><span>${title}</span></span><span class="v">${rows.length}</span><span class="go" aria-hidden="true">${I.chev}</span></button><div class="list" id="arql" ${arqO[arqK()]?'':'hidden'}>${rows.join('')}</div></section>`:'';
+const arqBind=()=>{const b=document.getElementById('arq');if(b)b.addEventListener('click',()=>{const o=arqO[arqK()]=!arqO[arqK()];b.setAttribute('aria-expanded',o);document.getElementById('arql').hidden=!o;if(o)b.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})})};
 /* cartão de crédito: itens com categoria própria */
 function renderCard(f,k){
   (f.items||[]).forEach((it,i)=>{if(!it.id)it.id='it'+i+'-'+f.id});
   const all=(f.items||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));
   const isOn=it=>!it.inst||(pIdx(it,k)>=1&&pIdx(it,k)<=it.inst.n);
-  const on=all.filter(isOn),off=all.filter(it=>!isOn(it));
+  const rl=(f.real||{})[k]||{},on=all.filter(it=>isOn(it)&&rl[it.id]!==0),off=all.filter(it=>!on.includes(it));
   const cm=cardMonth(f,k),tot=cm.total,other=r2(cm.total-cm.rs);
   const cs={};cm.all.forEach(i=>cs[i.cat||'Outros']=(cs[i.cat||'Outros']||0)+(+i.amt||0));const ce=Object.entries(cs).sort((a,b)=>b[1]-a[1]),cmax=Math.max(1,...ce.map(x=>x[1]));
   const ed=itEdit?all.find(i=>i.id===itEdit):null;
   const ys=[];for(let y=cfg.start-3;y<=cfg.start+3;y++)ys.push([y,String(y)]);
   const ra=ratio(f);
-  const rl=(f.real||{})[k]||{},io=(f.impo||{})[k];
+  const io=(f.impo||{})[k];
   const irow=it=>{const rv=rl[it.id],gone=rv===0&&isOn(it),idx=pIdx(it,k),pc=it.inst&&it.inst.n>1&&isOn(it),c=it.cat||'Outros';
     return`<button type="button" class="rowb ${isOn(it)&&!gone?'':'off'}" data-ied="${esc(it.id)}"><span class="nm"><span>${esc(it.name)}</span><small>${cdot(c)}${esc(c)}${pc?' · parcela '+idx+' de '+it.inst.n:it.inst?' · '+instSub(it,k):''}${gone?' · não veio nesta fatura':rv!=null&&Math.abs(rv-it.amt)>.005?' · cadastrado '+R(it.amt):''}</small></span><span class="v">${R(rv??it.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
   const orow=e=>`<div class="row plain"><div class="nm"><span>${esc(e.name)}</span><small>${cdot(e.cat)}${esc(e.cat)}${e.n>1?' · '+e.n+' compras':e.parc?' · parcela '+e.parc.replace('/',' de '):''}</small></div><button type="button" class="x" data-oxd="${esc(e.id)}" aria-label="Remover ${esc(e.name)}">${I.trash}</button><span class="v">${R(e.amt)}</span></div>`;
@@ -1119,7 +1130,7 @@ function renderCard(f,k){
   ${ce.length?`<section class="sec"><div class="sh"><h2>Por categoria</h2></div><div class="bars">${ce.map(([c,v])=>`<div class="br" style="grid-template-columns:minmax(90px,150px) minmax(0,1fr) 112px"><span><span class="dot" style="background:${ccol(c)}"></span>${esc(c)}</span><div class="t"><i style="width:${v/cmax*100}%;background:${ccol(c)};height:12px"></i></div><span class="num">${R(v)}</span></div>`).join('')}</div></section>`:''}
   </div><div><section class="sec"><div class="sh"><h2>Cadastrados nesta fatura</h2><small>${R(cm.rs)}</small></div><div class="list">${on.map(irow).join('')}</div>
   <button type="button" class="addb" id="iopen"><span>+</span>Adicionar item no cartão</button></section>
-  ${off.length?`<section class="sec"><div class="sh"><h2>Fora desta fatura</h2></div><div class="list">${off.map(irow).join('')}</div></section>`:''}</div></div>
+  ${arqSec('Fora desta fatura',off.map(irow))}</div></div>
   <section class="sec"><button type="button" class="btn link quiet" id="cedit">Editar ou excluir este cartão</button></section>
   ${modal('mpw','Fatura com senha',`<form class="add" id="fpw" style="border-top:0;padding-top:0"><div class="full"><label for="pdfpw">Senha do PDF</label><input class="txt" id="pdfpw" type="password" autocomplete="off"><p class="note">${impPw&&impPw.bad?'Essa senha não abriu o arquivo. ':''}Muitos bancos usam os primeiros números do CPF. A senha só abre o arquivo aqui e não fica guardada.</p></div><div class="fbtns"><button class="btn g">Abrir fatura</button></div></form>`,!!impPw)}
   ${modal('mox','Separar outras compras',`<form class="add" id="fox" style="border-top:0;padding-top:0">
@@ -1167,7 +1178,7 @@ function renderCard(f,k){
   app.querySelectorAll('[data-idel]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.idel,it=all.find(x=>x.id===id);
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Toque de novo para excluir';return}
     f.items=(f.items||[]).filter(x=>x.id!==id);itEdit=null;itOpen=false;itType='rec';renderFixos();save('Item excluído')}));
-  bindBar();
+  arqBind();bindBar();
 }
 
 /* fatura do cartão: lê CSV, OFX ou PDF no próprio aparelho, compara com os itens cadastrados e só grava as compras do mês.
@@ -1522,7 +1533,7 @@ function render(){
   if(look)aim(look.x,look.y);
   pxLast='';pxDraw();
 }
-function route(){const h=location.hash.slice(1);view=['mes','fixos','cofre','relatorio','ajustes'].includes(h)?h:'mes';cardView=null;tipI=0;render();scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=['mes','fixos','cofre','relatorio','ajustes'].includes(h)?h:'mes';cardView=null;arqO={};tipI=0;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 function gate(t,s,m){app.innerHTML=`<div class="gate">${cat(m||'ok')}<h2>${t}</h2><p class="note">${s}</p></div>`}
