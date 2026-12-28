@@ -4,7 +4,9 @@ function demoDb(){
   if(!store){store={};
     const y=new Date().getFullYear(),cur=y+'-'+String(new Date().getMonth()+1).padStart(2,'0');
     const K=m=>y+'-'+String(m).padStart(2,'0');
-    store['config/main']={a:'Ana',b:'Léo',start:y,base:[{id:'b1',name:'Poupança',amt:8000,who:'ab'},{id:'b2',name:'Tesouro Selic',amt:3500,who:'a'}],meta:{name:'Viagem para o Japão',amt:40000,mensal:1800},users:{demo:'a'}};
+    store['config/main']={a:'Ana',b:'Léo',start:y,base:[{id:'b1',name:'Poupança',amt:8000,who:'ab'},{id:'b2',name:'Tesouro Selic',amt:3500,who:'a'}],meta:{name:'Viagem para o Japão',amt:40000,mensal:1800},users:{demo:'a'},cofres:[
+      {id:'v1',name:'Minha reserva',who:'a',meta:15000,mv:[{id:'m1',d:K(1)+'-05',t:'ini',v:6200,nt:''},{id:'m2',d:K(1)+'-20',t:'in',v:800,nt:''},{id:'m3',d:K(1)+'-28',t:'out',v:-350,nt:'Dentista'}]},
+      {id:'v2',name:'Aposentadoria',who:'b',meta:0,mv:[{id:'m1',d:K(1)+'-10',t:'ini',v:18400,nt:''},{id:'m2',d:K(1)+'-30',t:'adj',v:212.4,nt:'Rendimento'}]}]};
     const bills={};for(let m=1;m<=12;m++)bills[K(m)]=[1620,1480,1750,1530,1690,1820,1580,1710,1640,1900,1770,1850][m-1];
     const F=[
       {id:'f1',name:'Aluguel',amt:2800,who:'ab',cat:'Moradia'},
