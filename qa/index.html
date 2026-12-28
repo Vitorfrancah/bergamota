@@ -343,6 +343,8 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .ystep button:hover{color:var(--ink)}.ystep button:disabled{opacity:.3;cursor:default}.ystep button:focus-visible{outline:3px solid var(--tang)}
 .ystep svg{width:18px;height:18px}.yp svg{transform:rotate(90deg)}.yn svg{transform:rotate(-90deg)}
 .calm .nav2:not(:has(.seg)) .ystep{margin-left:-12px}
+/* de quem é a compra */
+.imp .ig .nm:has(.own){position:relative;padding-left:42px;min-height:40px}.imp .own{left:0;top:50%;margin-top:-15px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;border:2px solid var(--c);background:none;color:var(--ink);font:700 13px/1 inherit;font-family:inherit;position:absolute}.imp .own::after{content:'';position:absolute;inset:-8px}.imp .own:hover{background:color-mix(in srgb,var(--c) 18%,transparent)}.iwho .list{margin-top:10px}.iwho .inote{margin-top:10px}
 /* linha fechada: pausadas e quitadas */
 .rowb.arq{border-top:0;color:var(--mut)}.rowb.arq .v{font-weight:500}.rowb.arq .go svg,.rowb.arq:hover .go svg{transform:rotate(0);transition:transform .2s}.rowb.arq:hover .go{transform:none}.rowb.arq[aria-expanded=true] .go svg{transform:rotate(180deg)}.arqs .list{padding-top:4px}
 @media(prefers-reduced-motion:reduce){.rowb.arq .go svg{transition:none}}
@@ -1109,13 +1111,13 @@ function renderCard(f,k){
   const ed=itEdit?all.find(i=>i.id===itEdit):null;
   const ys=[];for(let y=cfg.start-3;y<=cfg.start+3;y++)ys.push([y,String(y)]);
   const ra=ratio(f);
-  const io=(f.impo||{})[k];
+  const io=(f.impo||{})[k],iw=io&&io.g?fixed.filter(x=>x.id!==f.id&&x.impo&&x.impo[k]&&x.impo[k].g===io.g):[];
   const irow=it=>{const rv=rl[it.id],gone=rv===0&&isOn(it),idx=pIdx(it,k),pc=it.inst&&it.inst.n>1&&isOn(it),c=it.cat||'Outros';
     return`<button type="button" class="rowb ${isOn(it)&&!gone?'':'off'}" data-ied="${esc(it.id)}"><span class="nm"><span>${esc(it.name)}</span><small>${cdot(c)}${esc(c)}${pc?' · parcela '+idx+' de '+it.inst.n:it.inst?' · '+instSub(it,k):''}${gone?' · não veio nesta fatura':rv!=null&&Math.abs(rv-it.amt)>.005?' · cadastrado '+R(it.amt):''}</small></span><span class="v">${R(rv??it.amt)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
   const orow=e=>`<div class="row plain"><div class="nm"><span>${esc(e.name)}</span><small>${cdot(e.cat)}${esc(e.cat)}${e.n>1?' · '+e.n+' compras':e.parc?' · parcela '+e.parc.replace('/',' de '):''}</small></div><button type="button" class="x" data-oxd="${esc(e.id)}" aria-label="Remover ${esc(e.name)}">${I.trash}</button><span class="v">${R(e.amt)}</span></div>`;
   const fat=`<section class="sec"><div class="sh"><h2>Fatura de ${MF[mon]}</h2></div>
    <button type="button" class="addb" id="fatup" ${impBusy?'disabled':''}><span>+</span>${impBusy?'Lendo a fatura…':io?'Subir a fatura de novo':'Subir a fatura'}</button><input type="file" id="fatfile" accept=".pdf,.csv,.ofx,.txt,application/pdf,text/csv" hidden>
-   <p class="note inote">${io?`Fatura lida e classificada. <button type="button" class="btn link" id="fatundo">Desfazer</button>`:'PDF, CSV ou OFX do banco. Eu leio, classifico e você confere antes de salvar. O arquivo não sai deste aparelho.'}</p>
+   <p class="note inote">${io?`${iw.length?'Fatura dividida com '+esc(iw.map(x=>x.who==='ab'?'o cartão compartilhado':pname(x.who)).join(' e '))+'.':'Fatura lida e classificada.'} <button type="button" class="btn link" id="fatundo">${iw.length?'Desfazer em todos':'Desfazer'}</button>`:'PDF, CSV ou OFX do banco. Se a fatura for dos dois, separo as compras de cada um. Você confere antes de salvar. O arquivo não sai deste aparelho.'}</p>
    ${impErr?`<p class="warn" role="alert">${esc(impErr)}</p>`:''}
    <div class="fld bill"><label for="cbill"><b>Valor total da fatura</b><small>${cm.bill!=null?R(cm.rs)+' já cadastrados':'Ainda não lançado · estimativa '+R(cm.rs+cm.es)}</small></label>${money('cbill',cm.bill,'Valor total da fatura')}</div>
    ${cm.bill!=null?`
@@ -1151,7 +1153,7 @@ function renderCard(f,k){
   closers.mox=()=>{oxOpen=false;renderFixos()};closers.mpw=()=>{impPw=null;renderFixos()};
   const ff=document.getElementById('fatfile');document.getElementById('fatup').addEventListener('click',()=>ff.click());ff.addEventListener('change',()=>{if(ff.files[0])fatOpen(ff.files[0],f,k)});
   document.getElementById('fpw').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('pdfpw').value;if(v&&impPw)fatOpen(impPw.file,f,k,v)});
-  const fu=document.getElementById('fatundo');if(fu)fu.addEventListener('click',()=>{if(!fu.classList.contains('sure')){fu.classList.add('sure');fu.textContent='Toque de novo para desfazer';return}clearTimeout(billT[f.id]);fatUndo(f,k);renderFixos();save('Importação desfeita')});
+  const fu=document.getElementById('fatundo');if(fu)fu.addEventListener('click',()=>{if(!fu.classList.contains('sure')){fu.classList.add('sure');fu.textContent='Toque de novo para desfazer';return}fatUndoAll(f,k)});
   document.getElementById('oxcancel').addEventListener('click',()=>closers.mox());
   const ox=document.getElementById('oxopen');if(ox)ox.addEventListener('click',()=>{oxOpen=true;renderFixos();document.getElementById('oxd').focus()});
   const cb=document.getElementById('cbill');cb.addEventListener('input',()=>setBill(f,k,parse(cb.value)));
@@ -1187,6 +1189,7 @@ function renderCard(f,k){
 const FATCATS=[...ICATS.filter(c=>c!=='Outros'),'Contas','Outros'];
 const fnorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const FATRULES=[
+ [/^(?!.*\bposto).*\b(zaffari|carrefour|angeloni|bistek|assai|pao de acucar|super ?mercado\w*|supermerc\w*)\b/,'Mercado'],
  [/\b(uber ?eats|ifood|ifd|rappi|ze delivery|aiqfome|james delivery)\b/,'Restaurantes'],
  [/\b(petz|cobasi|petlove|pet ?shop|pet|veterinari\w*|racao|agropet\w*)\b/,'Pets'],
  [/\b(netflix|spotify|deezer|youtube|disney\w*|hbo\w*|max com|globoplay|paramount\w*|crunchyroll|prime video|amazon ?prime|amazonprime\w*|apple com|apple|icloud|google (one|storage|play|workspace)|openai|chatgpt|claude|anthropic|canva|adobe|microsoft|office ?365|dropbox|notion|playstation|nintendo|xbox|steam|kindle unlimited|patreon|assinatura)\b/,'Assinaturas'],
@@ -1224,27 +1227,37 @@ function fatCsv(t,k){
   let H=null,out=[];const find=(h,...res)=>{for(const re of res){const i=h.findIndex(x=>re.test(x));if(i>=0)return i}return-1};
   for(const w of rows){const h=w.map(fnorm);
     const dt=find(h,/^data d[ae] compra/,/^(data|date|dt)\b/),vl=find(h,/^valor em r$/,/^valor (em reais|brl|r)\b/,/^(valor|amount|value|quantia)$/,/^(valor|amount)(?!.*(us|dolar))/);
-    if(dt>=0&&vl>=0&&fatNum(w[vl])==null){H={dt,vl,ds:find(h,/^(descricao|title|titulo|estabelecimento|lancamento|historico|description|merchant)/,/descri|estabelec|lancament/),st:find(h,/^(status|situacao)/),ct:find(h,/^categor/),pc:find(h,/^parcela/),tp:find(h,/^tipo/)};continue}
+    if(dt>=0&&vl>=0&&fatNum(w[vl])==null){H={dt,vl,ds:find(h,/^(descricao|title|titulo|estabelecimento|lancamento|historico|description|merchant)/,/descri|estabelec|lancament/),st:find(h,/^(status|situacao)/),ct:find(h,/^categor/),pc:find(h,/^parcela/),tp:find(h,/^tipo/),on:find(h,/^(nome n[oa] cartao|nome do titular|portador|titular|cardholder)/),of:find(h,/^(final (d[oe] )?cartao|numero do cartao|cartao)$/)};continue}
     let d,ds,v;if(H){d=fatDate(w[H.dt],k);ds=w[H.ds];v=fatNum(w[H.vl])}
     else{const i=w.findIndex(x=>fatDate(x,k));if(i<0)continue;d=fatDate(w[i],k);const vi=w.reduce((a,x,j)=>j!==i&&/^\s*-?\s*(R\$)?\s*-?[\d.,]+\s*$/.test(x)&&/[.,]\d{1,2}\s*$/.test(x)?j:a,-1);if(vi<0)continue;v=fatNum(w[vi]);ds=w.filter((x,j)=>j!==i&&j!==vi).sort((a,b)=>b.length-a.length)[0]}
     if(!d||v==null||!String(ds||'').trim())continue;
-    out.push({date:d,desc:ds.trim(),amt:v,stt:H?[H.st,H.tp].filter(i=>i>=0).map(i=>w[i]).join(' '):'',hint:H&&H.ct>=0?w[H.ct]:'',pc:H&&H.pc>=0?w[H.pc]:''})}
+    const on=H&&H.on>=0?fatHoldName(w[H.on]):'',of=H&&H.of>=0?(String(w[H.of]).match(/(\d{4})\D*$/)||[])[1]||'':'';
+    out.push({date:d,desc:ds.trim(),own:on||of?{n:on,f:of}:null,amt:v,stt:H?[H.st,H.tp].filter(i=>i>=0).map(i=>w[i]).join(' '):'',hint:H&&H.ct>=0?w[H.ct]:'',pc:H&&H.pc>=0?w[H.pc]:''})}
   return out}
 function fatOfx(t,k){const seen=new Set(),out=[];for(const b of t.split(/<STMTTRN>/i).slice(1)){const g=n=>{const m=b.match(new RegExp('<'+n+'>([^<\\r\\n]*)','i'));return m?m[1].replace(/&amp;/g,'&').trim():''};
     const id=g('FITID'),v=fatNum(g('TRNAMT')),desc=g('MEMO')||g('NAME'),sig=id+'|'+v+'|'+desc;if(v==null||!desc||id&&seen.has(sig))continue;seen.add(sig);out.push({date:fatDate(g('DTPOSTED'),k),desc,amt:v,ty:g('TRNTYPE').toUpperCase(),stt:'',hint:'',pc:''})}
   if(out.some(x=>x.amt<0))out.forEach(x=>x.amt=-x.amt);else out.forEach(x=>{if(/CREDIT|PAYMENT/.test(x.ty))x.amt=-x.amt});return out}
 const FATD='(?:\\d{2}\\/\\d{2}(?:\\/\\d{2,4})?|\\d{1,2}\\s(?:de\\s)?(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\\.?(?:\\s(?:de\\s)?\\d{4})?)',FATV='[-−+]?\\s?(?:(?:R\\$|US\\$|U\\$)\\s?)?[-−]?\\s?\\d{1,3}(?:\\.\\d{3})*,\\d{2}(?:\\s?-(?!\\d)|\\s?CR?\\b)?';
-function fatText(lines,k){const out=[];let fut=false,last=null;
+/* titular: "NOME (final 1234)", "NOME 5234 XXXX XXXX 1234". Vale para as compras abaixo até o próximo titular ou o subtotal do cartão */
+const FATNOT=/^(cartao|cartoes|final|titular|adicional|virtual|fisico|mastercard|master|visa|elo|amex|platinum|gold|black|infinite|signature|internacional|nacional|lancamentos?|compras?|saques?|total|subtotal|valor|numero|n|r|no|na|do|da|de|dos|das|e|em|x+|\d+)$/;
+const fatHoldName=x=>{const w=String(x||'').replace(/[()•*:|\-–]/g,' ').split(/\s+/).filter(t=>t&&!FATNOT.test(fnorm(t))&&/^[a-zà-ú.']+$/i.test(t));return w.length&&w.length<8&&w.some(t=>t.length>2)?w.join(' '):''};
+function fatHold(l){if(l.length>110||new RegExp('^'+FATD+'\\s','i').test(l)||/limite|vencimento|boleto|pagamento|debito automatico|agencia|parcelamento/.test(fnorm(l)))return null;
+  const m=l.match(/(?:\bfinal\s*:?\s*|(?:[x*•]{2,}[\s.\-]*)+)(\d{4})\b/i);if(!m)return null;
+  const sub=/^(total|subtotal|lancamentos)\b/.test(fnorm(l));return{f:m[1],n:sub?'':fatHoldName(l.slice(0,m.index))||fatHoldName(l.slice(m.index+m[0].length).replace(/[\d.,R$]+/g,' ')),sub,word:/final/i.test(m[0])}}
+function fatText(lines,k){const out=[];let fut=false,last=null,cur=null,blk=0;const named=lines.some(l=>{const h=fatHold(l.replace(/\s+/g,' ').trim());return h&&h.n&&h.word});
   for(const l0 of lines){const l=l0.replace(/\s+/g,' ').trim(),n=fnorm(l);
     if(/^total (para|das|de) (as )?(proximas|demais) faturas/.test(n)){fut=false;continue}
     if(/proximas faturas|lancamentos futuros|compras parceladas a vencer|parcelas futuras/.test(n)){fut=true;continue}
     if(fut&&/^(lancamentos|transacoes|compras|despesas|cartao|pagamentos)\b/.test(n)&&!/futur|proxim|vencer/.test(n))fut=false;
     if(fut)continue;
-    const iof=l.match(/^(?:repasse de )?iof\b.*?(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/i);if(iof){if(fatNum(iof[1]))out.push({date:out.length?out[out.length-1].date:'',desc:'IOF de compra internacional',amt:fatNum(iof[1]),stt:'',hint:'',pc:''});last=null;continue}
+    const h=fatHold(l);if(h&&(h.word||!named)){last=null;
+      if(h.sub){out.slice(blk).forEach(t=>{if(!t.own||t.own.f!==h.f)t.own={n:'',f:h.f}});cur=null;blk=out.length}else{if(!cur||cur.f!==h.f)blk=out.length;cur=h}continue}
+    if(/^lancamentos\b.*(produtos|servicos|encargos)/.test(n)){cur=null;blk=out.length}
+    const iof=l.match(/^(?:repasse de )?iof\b.*?(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/i);if(iof){if(fatNum(iof[1]))out.push({date:out.length?out[out.length-1].date:'',desc:'IOF de compra internacional',own:out.length?out[out.length-1].own:cur,amt:fatNum(iof[1]),stt:'',hint:'',pc:''});last=null;continue}
     if(last&&!/\d,\d{2}/.test(l)&&/^[a-zà-ú]/i.test(l)&&l.length<60){if(!last.hint)last.hint=l.split(/\s*[.·]\s*/)[0];last=null;continue}
     last=null;const re=new RegExp('(?:^|\\s)('+FATD+')\\s+(?:'+FATD+'\\s+)?(\\S.*?)\\s+('+FATV+'(?:\\s+'+FATV+')*)(?=\\s|$)','gi');let m;
-    while(m=re.exec(l)){const ds=m[2].replace(/^[•*.\s]*\d{4}\s+(?=\D)/,'').replace(/^[•*\s]+/,'').replace(/\s+(BR|BRA)$/i,'');if(!/[a-z]{2}/i.test(ds)||/vencimento|limite|pagamento minimo|^total|^saldo (?!anterior)|^ate |juros ao mes|cet /.test(fnorm(ds)))continue;
-      const vs=m[3].match(new RegExp(FATV,'gi')).map(fatNum).filter(v=>v);if(!vs.length)continue;out.push({date:fatDate(m[1],k),desc:ds,amt:vs[vs.length-1],stt:'',hint:'',pc:''});last=out[out.length-1]}}
+    while(m=re.exec(l)){const pc=m[2].match(/^[•*]{2,}[\s•*]*(\d{4})\s/),ds=m[2].replace(/^[•*.\s]*\d{4}\s+(?=\D)/,'').replace(/^[•*\s]+/,'').replace(/\s+(BR|BRA)$/i,'');if(!/[a-z]{2}/i.test(ds)||/vencimento|limite|pagamento minimo|^total|^saldo (?!anterior)|^ate |juros ao mes|cet /.test(fnorm(ds)))continue;
+      const vs=m[3].match(new RegExp(FATV,'gi')).map(fatNum).filter(v=>v);if(!vs.length)continue;out.push({date:fatDate(m[1],k),desc:ds,own:pc?{n:'',f:pc[1]}:cur,amt:vs[vs.length-1],stt:'',hint:'',pc:''});last=out[out.length-1]}}
   return out}
 async function fatPdf(buf,k,pw){
   const at=p=>new URL('vendor/'+p,document.baseURI).href;await import(at('pdf.worker.min.js'));const lib=await import(at('pdf.min.js'));lib.GlobalWorkerOptions.workerSrc=at('pdf.worker.min.js');
@@ -1271,8 +1284,21 @@ const fatName=d=>{if(/^uber\b(?!\W*eats)/i.test(String(d)))return'Uber';let s=St
 const fatKey=d=>{const w=fnorm(fatName(d)).split(' ').filter(x=>x&&!/^\d+$/.test(x));return(/^(uber|99app|99)$/.test(w[0])&&w[1]!=='eats'?w[0]:w.slice(0,3).join(' '))||fnorm(d)||'?'};
 const fatTok=s=>fnorm(s).split(' ').filter(w=>w.length>2&&!/^(com|para|dos|das|del|mes|mensal|assinatura|compra|cartao|estorno|cancelamento|cancelada|cancelado|credito|parcela|brasil|loja|the|\d+)$/.test(w));
 const fatSim=(a,b)=>{const x=fatTok(a),y=fatTok(b);return x.some(w=>y.some(v=>w===v||w.length>3&&v.length>3&&(v.startsWith(w)||w.startsWith(v))))};
+/* de quem é cada compra: im.mode = 'a', 'b', 'ab' (tudo num cartão) ou 'div' (cada titular no seu) */
+function fatHolders(tx){const nm={},g={};tx.forEach(t=>{if(t.own&&t.own.n&&t.own.f)nm[t.own.f]=t.own.n});
+  tx.forEach(t=>{const n=t.own?t.own.n||nm[t.own.f]||'':'';t.oid=n?fnorm(n):t.own&&t.own.f?'final '+t.own.f:'';if(!t.oid)return;const x=g[t.oid]=g[t.oid]||{id:t.oid,name:n,fin:t.own.f,n:0};x.n++});return Object.values(g)}
+const fatPerson=n=>{const t=fnorm(n).split(' '),hit=w=>fnorm(cfg[w]).split(' ').some(c=>c.length>2&&t.some(x=>x===c||x.length>2&&(x.startsWith(c)||c.startsWith(x)))),a=hit('a'),b=hit('b');return a===b?'':a?'a':'b'};
+const fatCards=w=>fixed.filter(x=>x.kind==='card'&&x.who===w&&x.on!==false);
+function fatDest(f,w){if(f.who===w)return f.id;const l=fatCards(w),p=(f.par||{})[w];const c=l.find(x=>x.id===p)||l.find(x=>fnorm(x.name)===fnorm(f.name))||l.find(x=>fatSim(x.name,f.name));return c?c.id:w==='ab'?'':'new'}
+function fatStart(r,f,k){const hs=fatHolders(r.tx),map={},o=w=>w==='a'?'b':'a';let guess=false;const dest={a:fatDest(f,'a'),b:fatDest(f,'b'),ab:fatDest(f,'ab')};
+  hs.forEach(h=>{const t=(f.tit||{})[h.id];map[h.id]=t&&(t!=='ab'||dest.ab)?t:fatPerson(h.name)});
+  const unk=hs.filter(h=>h.name&&!map[h.id]);if(hs.filter(h=>h.name).length>1)unk.forEach(h=>{const kn=[...new Set(Object.values(map).filter(Boolean))];map[h.id]=kn.length?o(kn[0]):f.who==='b'?'b':'a';guess=true});
+  const ps=[...new Set(Object.values(map).filter(Boolean))];hs.forEach(h=>map[h.id]=map[h.id]||f.who);
+  const mode=ps.length>1?'div':ps.length&&f.who!=='ab'?ps[0]:f.who,im={f:f.id,k,raw:r.tx,said:r.said,hs,map,mode,guess,dest,nid:{a:uid(),b:uid()}};return{...im,...fatCheck(r.tx,f,k,im)}}
+const fatWs=im=>im.mode==='div'?['a','b',...(im.dest.ab?['ab']:[])]:[im.mode];
+const fatCard=(im,f,w)=>fixed.find(x=>x.id===im.dest[w])||{id:im.nid[w],name:f.name,amt:0,who:w,kind:'card',cat:'Cartão de crédito',items:[],on:true,order:Date.now(),inst:null};
 const itId=(f,it,i)=>it.id||'it'+i+'-'+f.id;
-function fatCheck(raw,f,k){
+function fatCheck(raw,f,k,im){const cards=fatWs(im).map(w=>({w,c:fatCard(im,f,w)}));
   const eq=(a,b)=>Math.abs(a-b)<.006,tx=raw.map((t,i)=>{const p=fatParc(t.desc,t.pc);return{...t,i,desc:p.desc||t.desc,p:p.p,amt:r2(t.amt),st:'buy',why:'',link:''}});
   // sinal: alguns bancos mandam compra negativa
   const real=tx.filter(t=>!/pagamento|pagto|pgto|estorno|saldo/.test(fnorm(t.desc)));if(real.filter(t=>t.amt<0).length>real.length/2)tx.forEach(t=>t.amt=-t.amt);
@@ -1287,27 +1313,31 @@ function fatCheck(raw,f,k){
     if(near(tx.filter(t=>t.why==='Cancelada'&&!t.pair&&eq(t.amt,v)&&(bare||fatSim(t.desc,c.desc))))){near(tx.filter(t=>t.why==='Cancelada'&&!t.pair&&eq(t.amt,v))).pair=1;drop('Estorno');continue}
     const full=near(tx.filter(t=>t.st==='buy'&&eq(t.amt,v)&&(bare||fatSim(t.desc,c.desc))));if(full){full.st='skip';full.why='Cancelada';full.pair=1;drop('Estorno');continue}
     const part=near(tx.filter(t=>t.st==='buy'&&t.amt>v&&!bare&&fatSim(t.desc,c.desc)));if(part){part.amt=r2(part.amt-v);drop('Estorno parcial, já abatido')}}
-  // itens cadastrados que valem neste mês
-  const its=(f.items||[]).map((it,i)=>({id:itId(f,it,i),name:it.name,amt:+it.amt||0,inst:it.inst,ix:it.inst?pIdx(it,k):0})).filter(it=>!it.inst||it.ix>=1&&it.ix<=it.inst.n);
-  const buy=()=>tx.filter(t=>t.st==='buy'&&!t.link),done=new Set(),lk=f.links||{},take=(it,l)=>{l.forEach(t=>t.link=it.id);done.add(it.id)},left=()=>its.filter(i=>!done.has(i.id));
+  tx.forEach(t=>t.to=t.base=im.mode==='div'?im.map[t.oid]||f.who:im.mode);
+  // itens cadastrados que valem neste mês, no cartão de cada um
+  const its=cards.flatMap(({w,c})=>(c.items||[]).map((it,i)=>({w,id:itId(c,it,i),name:it.name,amt:+it.amt||0,inst:it.inst,ix:it.inst?pIdx(it,k):0}))).filter(it=>!it.inst||it.ix>=1&&it.ix<=it.inst.n);
+  const buy=it=>tx.filter(t=>t.st==='buy'&&!t.link&&(t.to===it.w||it.w==='ab')),done=new Set(),lk=Object.assign({},...cards.map(x=>x.c.links||{})),take=(it,l)=>{l.forEach(t=>{t.link=it.id;t.to=it.w});done.add(it.id)},left=()=>its.filter(i=>!done.has(i.id));
   const sameP=(it,t)=>!it.inst||it.inst.n<2||!t.p||t.p[0]===it.ix&&t.p[1]===it.inst.n,close=(it,l)=>l.slice().sort((a,b)=>Math.abs(a.amt-it.amt)-Math.abs(b.amt-it.amt))[0];
-  for(const it of left()){const l=buy().filter(t=>lk[it.id]===fatKey(t.desc));if(l.length)take(it,it.inst||l.length>1&&l.some(t=>Math.abs(t.amt-it.amt)<=it.amt*.35)?[close(it,l)]:l)}
-  for(const it of left()){const l=buy().filter(t=>fatSim(it.name,t.desc)&&sameP(it,t)&&Math.abs(t.amt-it.amt)<=(it.inst?Math.max(.06,it.amt*.02):it.amt*.35));if(l.length)take(it,[close(it,l)])}
-  for(const it of left())if(it.inst&&it.inst.n>1){const l=buy().filter(t=>t.p&&sameP(it,t)&&Math.abs(t.amt-it.amt)<=.06);if(l.length)take(it,[l[0]])}
-  for(const it of left()){const l=buy().filter(t=>eq(t.amt,it.amt)&&(it.inst&&it.inst.n>1?!t.p||sameP(it,t):!t.p));if(l.length===1&&left().filter(x=>eq(x.amt,it.amt)).length===1){take(it,l);l[0].byv=1}}
-  for(const it of left())if(!it.inst){const w=fatTok(it.name),l=buy().filter(t=>w.length&&w.every(x=>fatTok(t.desc).includes(x)));if(l.length>1)take(it,l)}
+  for(const it of left()){const l=buy(it).filter(t=>lk[it.id]===fatKey(t.desc));if(l.length)take(it,it.inst||l.length>1&&l.some(t=>Math.abs(t.amt-it.amt)<=it.amt*.35)?[close(it,l)]:l)}
+  for(const it of left()){const l=buy(it).filter(t=>fatSim(it.name,t.desc)&&sameP(it,t)&&Math.abs(t.amt-it.amt)<=(it.inst?Math.max(.06,it.amt*.02):it.amt*.35));if(l.length)take(it,[close(it,l)])}
+  for(const it of left())if(it.inst&&it.inst.n>1){const l=buy(it).filter(t=>t.p&&sameP(it,t)&&Math.abs(t.amt-it.amt)<=.06);if(l.length)take(it,[l[0]])}
+  for(const it of left()){const l=buy(it).filter(t=>eq(t.amt,it.amt)&&(it.inst&&it.inst.n>1?!t.p||sameP(it,t):!t.p));if(l.length===1&&left().filter(x=>x.w===it.w&&eq(x.amt,it.amt)).length===1){take(it,l);l[0].byv=1}}
+  for(const it of left())if(!it.inst){const w=fatTok(it.name),l=buy(it).filter(t=>w.length&&w.every(x=>fatTok(t.desc).includes(x)));if(l.length>1)take(it,l)}
   // categoria: o que vocês já escolheram antes, depois a loja, depois a dica do banco
   const hist={};fixed.filter(x=>x.kind==='card').forEach(x=>Object.keys(x.extra||{}).sort().forEach(m=>(x.extra[m]||[]).forEach(e=>{if(e.desc)hist[fatKey(e.desc)]=e.cat})));
-  const man=(((f.extra||{})[k])||[]).filter(e=>!e.imp).slice();
+  const man=cards.flatMap(x=>((x.c.extra||{})[k])||[]).filter(e=>!e.imp);
   tx.forEach(t=>{const mi=t.st==='buy'?man.findIndex(e=>eq(+e.amt,t.amt)):-1,m=mi>=0?man.splice(mi,1)[0]:null;const c=hist[fatKey(t.desc)]||m&&m.cat||fatRule(t.desc,FATRULES)||fatRule(t.hint,FATHINT);t.cat=FATCATS.includes(c)?c:'Outros';t.sure=!!c});
   return{tx,its}}
-const fatGroups=im=>{const g={};im.tx.filter(t=>t.st==='buy'&&!t.link).forEach(t=>{const id=fatKey(t.desc)+(t.p?'#'+t.p.join('/')+'#'+t.i:'');const x=g[id]=g[id]||{id,key:fatKey(t.desc),desc:fatName(t.desc),p:t.p,l:[],amt:0,cat:t.cat,sure:t.sure};x.l.push(t);x.amt=r2(x.amt+t.amt)});return Object.values(g).sort((a,b)=>b.amt-a.amt)};
-const fatTotal=im=>r2(im.tx.filter(t=>t.st!=='skip').reduce((s,t)=>s+t.amt,0));
+const fatGroups=im=>{const g={};im.tx.filter(t=>t.st==='buy'&&!t.link).forEach(t=>{const id=t.to+'@'+fatKey(t.desc)+(t.p?'#'+t.p.join('/')+'#'+t.i:'');const x=g[id]=g[id]||{id,key:fatKey(t.desc),desc:fatName(t.desc),p:t.p,to:t.to,l:[],amt:0,cat:t.cat,sure:t.sure};x.l.push(t);x.amt=r2(x.amt+t.amt)});return Object.values(g).sort((a,b)=>b.amt-a.amt)};
+const fatTotal=(im,w)=>r2(im.tx.filter(t=>t.st!=='skip'&&(!w||t.to===w)).reduce((s,t)=>s+t.amt,0));
+/* refaz a divisão sem perder o que a pessoa já ajustou na conferência */
+function fatRedo(im,f,ch){const n={...im,...ch};Object.assign(n,fatCheck(n.raw,f,n.k,n));const ids=new Set(n.its.map(i=>i.id));
+  im.tx.forEach((o,i)=>{const t=n.tx[i];if(o.uc)Object.assign(t,{cat:o.cat,uc:1,sure:o.sure});if(o.us)Object.assign(t,{st:o.st,why:o.why,us:1,link:''});if(o.um&&n.mode==='div'&&(o.to!=='ab'||n.dest.ab))Object.assign(t,{to:o.to,um:1});if(o.ul&&ids.has(o.ul))Object.assign(t,{link:o.ul,ul:o.ul,to:n.its.find(x=>x.id===o.ul).w})});return n}
 let imp=null,impErr='',impBusy=false,impPw=null;
 async function fatOpen(file,f,k,pw){
   impErr='';impBusy=true;impPw=null;renderFixos();
   try{const r=await fatRead(file,k,pw);if(!r.tx.length)impErr=r.empty?'Este PDF é uma imagem, sem texto para ler. Baixe a fatura pelo app ou site do banco e tente de novo.':'Não reconheci as compras neste arquivo. Confira se é a fatura completa em PDF. Se o banco oferecer CSV ou OFX, também serve.';
-    else{imp={f:f.id,k,raw:r.tx,said:r.said,...fatCheck(r.tx,f,k)}}}
+    else imp=fatStart(r,f,k)}
   catch(e){if(e&&e.name==='PasswordException')impPw={file,f:f.id,k,bad:!!pw};
     else{console.error('[fatura]',e);impErr=e.message==='excel'?'Planilha do Excel não funciona aqui. Baixe a fatura em PDF, CSV ou OFX.':e.message==='grande'?'Arquivo grande demais para uma fatura. Confira se é o arquivo certo.':'Não consegui abrir este arquivo. Tente a fatura em PDF, CSV ou OFX.'}}
   impBusy=false;if(view!=='fixos'||cardView!==f.id){imp=null;impPw=null;return}
@@ -1316,46 +1346,71 @@ const pl=(n,a,b)=>n+' '+(n===1?a:b),fdm=d=>d?d.slice(8)+'/'+d.slice(5,7):'';
 function renderImp(f){
   const im=imp,k=im.k,[ky,km]=k.split('-').map(Number),gs=fatGroups(im),sk=im.tx.filter(t=>t.st==='skip'),cr=im.tx.filter(t=>t.st==='cred'),tot=fatTotal(im);
   const lt=id=>im.tx.filter(t=>t.st==='buy'&&t.link===id),got=im.its.filter(i=>lt(i.id).length),miss=im.its.filter(i=>!lt(i.id).length);
-  const nb=gs.reduce((s,g)=>s+g.l.length,0),man=(((f.extra||{})[k])||[]).filter(e=>!e.imp).length;
+  const nb=gs.reduce((s,g)=>s+g.l.length,0),ws=fatWs(im),div=im.mode==='div',cds=Object.fromEntries(ws.map(w=>[w,fatCard(im,f,w)])),isNew=w=>!fixed.includes(cds[w]),man=ws.flatMap(w=>((cds[w].extra||{})[k])||[]).filter(e=>!e.imp).length;
   const last=im.tx.map(t=>t.date).filter(Boolean).sort().pop(),lm=last&&last.slice(0,7),off=lm&&![0,1].includes(kdiff(lm,k)),sug=lm&&lm>=key(cfg.start,0)&&off?lm:'';
-  const G=g=>`<div class="row plain ig"><div class="nm"><span>${esc(g.desc)}</span><small>${g.p?'parcela '+g.p[0]+' de '+g.p[1]:g.l.length>1?pl(g.l.length,'compra','compras'):fdm(g.l[0].date)}</small></div>${dd('ig'+gs.indexOf(g),FATCATS.map(x=>[x,x,ccol(x)]),g.cat,'Categoria de '+g.desc)}<span class="v">${R(g.amt)}</span><button type="button" class="x" data-out="${gs.indexOf(g)}" aria-label="Desconsiderar ${esc(g.desc)}" title="Desconsiderar">${I.x}</button></div>`;
-  const q=gs.filter(g=>!g.sure),s=gs.filter(g=>g.sure);
-  const M=(i,n)=>`<div class="row plain im"><div class="nm"><span>${esc(i.name)}</span><small>cadastrado ${R(i.amt)}</small></div>${dd('im'+n,[['','Não veio nesta fatura'],...gs.slice().sort((a,b)=>Math.abs(a.amt-i.amt)-Math.abs(b.amt-i.amt)).slice(0,25).map(g=>[g.id,g.desc+' · '+R(g.amt)])],'','Compra que corresponde a '+i.name)}</div>`;
-  const sum=()=>{const b={};gs.forEach(g=>b[g.cat]=r2((b[g.cat]||0)+g.amt));const e=Object.entries(b).sort((a,b)=>b[1]-a[1]),t=e.reduce((s,x)=>s+x[1],0)||1;return`<div class="cbar ibar">${e.map(([c,v])=>`<i style="width:${v/t*100}%;background:${ccol(c)}"></i>`).join('')}</div><div class="ileg">${e.map(([c,v])=>`<span>${cdot(c)}${esc(c)} <b>${R(v)}</b></span>`).join('')}</div>`};
+  const ini=w=>{const x=cfg.a.trim().slice(0,1).toUpperCase(),y=cfg.b.trim().slice(0,1).toUpperCase(),n=x===y?2:1;return w==='ab'?x+y:esc(cfg[w].trim().slice(0,n))},nx=w=>ws[(ws.indexOf(w)+1)%ws.length],wn=w=>w==='ab'?'os dois':pname(w);
+  const G=g=>`<div class="row plain ig"><div class="nm"><span>${div?`<button type="button" class="own" data-mv="${gs.indexOf(g)}" style="--c:${pcol(g.to)}" aria-label="${esc(g.desc)}: de ${esc(wn(g.to))}. Passar para ${esc(wn(nx(g.to)))}" title="Passar para ${esc(wn(nx(g.to)))}">${ini(g.to)}</button>`:''}${esc(g.desc)}</span><small>${g.p?'parcela '+g.p[0]+' de '+g.p[1]:g.l.length>1?pl(g.l.length,'compra','compras'):fdm(g.l[0].date)}</small></div>${dd('ig'+gs.indexOf(g),FATCATS.map(x=>[x,x,ccol(x)]),g.cat,'Categoria de '+g.desc)}<span class="v">${R(g.amt)}</span><button type="button" class="x" data-out="${gs.indexOf(g)}" aria-label="Desconsiderar ${esc(g.desc)}" title="Desconsiderar">${I.x}</button></div>`;
+  const M=i=>`<div class="row plain im"><div class="nm"><span>${esc(i.name)}</span><small>cadastrado ${R(i.amt)}</small></div>${dd('im'+miss.indexOf(i),[['','Não veio nesta fatura'],...gs.slice().sort((a,b)=>Math.abs(a.amt-i.amt)-Math.abs(b.amt-i.amt)).slice(0,25).map(g=>[g.id,g.desc+' · '+R(g.amt)])],'','Compra que corresponde a '+i.name)}</div>`;
+  const sum=w=>{const b={};gs.filter(g=>g.to===w).forEach(g=>b[g.cat]=r2((b[g.cat]||0)+g.amt));const e=Object.entries(b).sort((a,b)=>b[1]-a[1]),t=e.reduce((s,x)=>s+x[1],0)||1;return`<div class="cbar ibar">${e.map(([c,v])=>`<i style="width:${v/t*100}%;background:${ccol(c)}"></i>`).join('')}</div><div class="ileg">${e.map(([c,v])=>`<span>${cdot(c)}${esc(c)} <b>${R(v)}</b></span>`).join('')}</div>`};
+  const Got=i=>{const l=lt(i.id),v=r2(l.reduce((a,t)=>a+t.amt,0));return`<div class="row plain"><div class="nm"><span>${esc(i.name)}</span><small>na fatura: ${esc(fatName(l[0].desc))}${l.length>1?' · '+l.length+' compras':''}${l[0].byv?' · achei pelo valor':''}${Math.abs(v-i.amt)>.005?' · cadastrado '+R(i.amt):''}</small></div><button type="button" class="x" data-unl="${esc(i.id)}" aria-label="Não é ${esc(i.name)}" title="Não é este item">${I.x}</button><span class="v">${R(v)}</span></div>`};
+  const buys=w=>{const l=gs.filter(g=>g.to===w),q=l.filter(g=>!g.sure),s=l.filter(g=>g.sure);return`${l.length?`<div id="isum-${w}">${sum(w)}</div>`:`<p class="empty">Nenhuma compra além do que já está cadastrado.</p>`}
+  ${q.length?`<h3>Escolha a categoria<small>não reconheci ${q.length===1?'esta loja':'estas lojas'}</small></h3><div class="list">${q.map(G).join('')}</div>`:''}
+  ${s.length?`${q.length?'<h3>Já classificadas</h3>':''}<div class="list">${s.map(G).join('')}</div>`:''}`};
+  const regs=w=>{const g=got.filter(i=>i.w===w),m=miss.filter(i=>i.w===w);return g.length||m.length?`<div class="list">${g.map(Got).join('')}${m.map(M).join('')}</div>`:''};
+  const nohold=div?im.tx.filter(t=>t.st!=='skip'&&!t.oid&&!t.link&&!t.um).length:0,hs=im.hs.filter(h=>h.name||im.hs.length>1),pw=[['a',cfg.a],['b',cfg.b],...(im.dest.ab?[['ab','Os dois']]:[])];
+  const whoS=`<section class="sec iwho"><div class="sh"><h2>De quem é esta fatura?</h2></div><div class="seg" id="imode">${[['a',esc(cfg.a)],['b',esc(cfg.b)],['div','Dividir'],...(im.dest.ab?[['ab','Compartilhada']]:[])].map(([m,l])=>`<button type="button" data-md="${m}" class="${im.mode===m?'on':''}" aria-pressed="${im.mode===m}">${l}</button>`).join('')}</div>
+  ${div?`${hs.length?`<div class="list">${hs.map((h,i)=>`<div class="row plain im"><div class="nm"><span>${h.name?esc(fatName(h.name)):'Cartão final '+esc(h.fin)}</span><small>${h.name&&h.fin?'final '+esc(h.fin)+' · ':''}${pl(h.n,'lançamento','lançamentos')}</small></div>${dd('hd'+i,pw,im.map[h.id],'De quem é o cartão de '+(h.name||h.fin))}</div>`).join('')}</div>`:''}
+  ${im.guess?'<p class="warn">Não reconheci o nome de algum titular. Confira se cada cartão está com a pessoa certa.</p>':''}
+  ${nohold?`<p class="note inote">${hs.length?pl(nohold,'lançamento sem titular ficou','lançamentos sem titular ficaram')+' com '+esc(wn(f.who))+'.':'A fatura não diz quem fez cada compra, então deixei tudo com '+esc(wn(f.who))+'.'}</p>`:''}
+  <p class="note inote">Compra na pessoa errada? Toque na letra ao lado do nome dela.</p>`:''}
+  ${ws.filter(w=>w!==f.who&&w!=='ab').map(w=>{const l=fatCards(w);return isNew(w)&&!im.tx.some(t=>t.to===w&&t.st!=='skip')?'':l.length?`<div class="row plain im"><div class="nm"><span>Cartão de ${esc(pname(w))}</span><small>onde as compras vão ficar</small></div>${dd('dw'+w,[...l.map(c=>[c.id,c.name]),...(l.some(c=>fnorm(c.name)===fnorm(f.name))?[]:[['new','Criar '+f.name]])],im.dest[w],'Cartão de '+pname(w))}</div>`:`<p class="note inote">${esc(pname(w))} ainda não tem este cartão. Ao salvar, crio ${esc(f.name)} nas contas de ${esc(pname(w))}.</p>`}).join('')}</section>`;
   app.innerHTML=head('ok',`<button type="button" class="back" id="iback"><span aria-hidden="true">‹</span> ${esc(f.name)}</button><div class="lbl">Conferir fatura de ${MF[km-1]}/${ky}</div><div class="big">${R(tot)}</div>
-   <p class="hsub"><span>${pl(nb,'compra nova','compras novas')}</span><span>${pl(got.length,'já cadastrada','já cadastradas')}</span><span>${pl(sk.length,'desconsiderada','desconsideradas')}</span></p>`,
+   <p class="hsub">${div?ws.filter(w=>w!=='ab'||fatTotal(im,w)).map(w=>`<span>${w==='ab'?'Os dois':esc(pname(w))} ${R(fatTotal(im,w))}</span>`).join(''):`<span>${pl(nb,'compra nova','compras novas')}</span><span>${pl(got.length,'já cadastrada','já cadastradas')}</span>`}<span>${pl(sk.length,'desconsiderada','desconsideradas')}</span></p>`,
    'Li '+pl(im.tx.length,'lançamento','lançamentos')+' da fatura. Confira as categorias e salve. Nada foi gravado ainda.')+
   `<main class="wrap calm imp">
   ${off?`<p class="warn">As compras vão até ${MF[+lm.slice(5)-1]} de ${lm.slice(0,4)}, mas você está em ${MF[km-1]} de ${ky}. ${sug?`<button type="button" class="btn link" id="ikm">Usar em ${MF[+sug.slice(5)-1]} de ${sug.slice(0,4)}</button>`:'Confira se é a fatura certa.'}</p>`:''}
   ${im.said!=null&&Math.abs(im.said-tot)>.05?`<p class="warn">O PDF mostra total de ${R(im.said)} e eu somei ${R(tot)}. Pode ter faltado ou sobrado algum lançamento, então confira antes de salvar.</p>`:''}
   ${man?`<p class="warn">Você já tinha separado ${pl(man,'compra','compras')} à mão neste mês. ${man===1?'Ela será trocada':'Elas serão trocadas'} pelas compras da fatura.</p>`:''}
-  <section class="sec"><div class="sh"><h2>Compras novas</h2><small>${R(gs.reduce((a,g)=>a+g.amt,0))}</small></div>${gs.length?`<div id="isum">${sum()}</div>`:'<p class="empty">Nenhuma compra além do que já está cadastrado.</p>'}
-  ${q.length?`<h3>Escolha a categoria<small>não reconheci ${q.length===1?'esta loja':'estas lojas'}</small></h3><div class="list">${q.map(G).join('')}</div>`:''}
-  ${s.length?`${q.length?'<h3>Já classificadas</h3>':''}<div class="list">${s.map(G).join('')}</div>`:''}</section>
-  ${im.its.length?`<section class="sec"><div class="sh"><h2>Já cadastrados</h2></div><p class="note inote">O cadastro não muda. O valor da fatura vale só para ${MF[km-1]}.</p><div class="list">${got.map(i=>{const l=lt(i.id),v=r2(l.reduce((a,t)=>a+t.amt,0));return`<div class="row plain"><div class="nm"><span>${esc(i.name)}</span><small>na fatura: ${esc(fatName(l[0].desc))}${l.length>1?' · '+l.length+' compras':''}${l[0].byv?' · achei pelo valor':''}${Math.abs(v-i.amt)>.005?' · cadastrado '+R(i.amt):''}</small></div><button type="button" class="x" data-unl="${esc(i.id)}" aria-label="Não é ${esc(i.name)}" title="Não é este item">${I.x}</button><span class="v">${R(v)}</span></div>`}).join('')}${miss.map(M).join('')}</div></section>`:''}
-  ${cr.length?`<section class="sec"><div class="sh"><h2>Créditos</h2><small>descontados do total</small></div><div class="list">${cr.map(t=>`<div class="row plain"><div class="nm"><span>${esc(fatName(t.desc))}</span><small>${fdm(t.date)}</small></div><span class="v">${R(t.amt)}</span></div>`).join('')}</div></section>`:''}
+  ${whoS}
+  ${div?ws.filter(w=>w!=='ab'||gs.some(g=>g.to===w)||im.its.some(i=>i.w===w)).map(w=>{const rg=regs(w);return`<section class="sec" data-w="${w}"><div class="sh"><h2><span class="dot" style="background:${pcol(w)};border-radius:50%"></span>${w==='ab'?'Compartilhadas':esc(pname(w))}</h2><small>${R(fatTotal(im,w))}</small></div>${buys(w)}${rg?`<h3>Já cadastrados<small>o cadastro não muda</small></h3>${rg}`:''}</section>`}).join(''):`<section class="sec"><div class="sh"><h2>Compras novas</h2><small>${R(gs.reduce((a,g)=>a+g.amt,0))}</small></div>${buys(im.mode)}</section>
+  ${im.its.length?`<section class="sec"><div class="sh"><h2>Já cadastrados</h2></div><p class="note inote">O cadastro não muda. O valor da fatura vale só para ${MF[km-1]}.</p>${regs(im.mode)}</section>`:''}`}
+  ${cr.length?`<section class="sec"><div class="sh"><h2>Créditos</h2><small>descontados do total</small></div><div class="list">${cr.map(t=>`<div class="row plain"><div class="nm"><span>${esc(fatName(t.desc))}</span><small>${div?esc(t.to==='ab'?'Os dois':pname(t.to))+(t.date?' · ':''):''}${fdm(t.date)}</small></div><span class="v">${R(t.amt)}</span></div>`).join('')}</div></section>`:''}
   ${sk.length?`<section class="sec"><div class="sh"><h2>Desconsideradas</h2><small>não entram na conta</small></div><div class="list">${sk.map(t=>`<div class="row plain iskip"><div class="nm"><span>${esc(fatName(t.desc))}</span><small>${esc(t.why)}${t.date?' · '+fdm(t.date):''}</small></div>${t.amt>0&&!/Pagamento/.test(t.why)?`<button type="button" class="btn link" data-in="${t.i}">Incluir</button>`:''}<span class="v">${R(t.amt)}</span></div>`).join('')}</div></section>`:''}
   <div class="isave"><button type="button" class="btn g" id="isave">Salvar fatura de ${MF[km-1]}</button><button type="button" class="btn link" id="icanc">Cancelar</button></div></main>`;
   const quit=()=>{imp=null;renderFixos();scrollTo(0,0)},re=()=>{const y=scrollY;renderFixos();scrollTo(0,y)};
   document.getElementById('iback').onclick=quit;document.getElementById('icanc').onclick=quit;
-  const mb=document.getElementById('ikm');if(mb)mb.onclick=()=>{year=+sug.slice(0,4);mon=+sug.slice(5)-1;imp={...im,k:sug,...fatCheck(im.raw,f,sug)};renderFixos();scrollTo(0,0)};
-  app.querySelector('main').addEventListener('click',e=>{const o=e.target.closest('.ddl [role=option]'),x=e.target.closest('[data-out],[data-unl],[data-in]');
-    if(o){const id=o.closest('.dd').id,n=+id.slice(2);if(id.startsWith('ig')){const g=gs[n];g.cat=o.dataset.v;im.tx.forEach(t=>{if(fatKey(t.desc)===g.key){t.cat=g.cat}});gs.forEach((h,j)=>{if(h.key===g.key&&h!==g){h.cat=g.cat;const d=document.getElementById('ig'+j);d.dataset.v=g.cat;d.querySelector('.ddb span').innerHTML=o.innerHTML}});document.getElementById('isum').innerHTML=sum()}
-      else if(o.dataset.v){gs.find(g=>g.id===o.dataset.v).l.forEach(t=>{t.link=miss[n].id;t.byv=0});im.lk={...(im.lk||{}),[miss[n].id]:gs.find(g=>g.id===o.dataset.v).key};setTimeout(re,0)}return}
+  const mb=document.getElementById('ikm');if(mb)mb.onclick=()=>{year=+sug.slice(0,4);mon=+sug.slice(5)-1;imp=fatRedo(im,f,{k:sug});renderFixos();scrollTo(0,0)};
+  document.getElementById('imode').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(b&&b.dataset.md!==im.mode){imp=fatRedo(im,f,{mode:b.dataset.md});re()}});
+  app.querySelector('main').addEventListener('click',e=>{const o=e.target.closest('.ddl [role=option]'),x=e.target.closest('[data-out],[data-unl],[data-in],[data-mv]');
+    if(o){const id=o.closest('.dd').id,n=+id.slice(2);
+      if(id.startsWith('hd')){const h=hs[n].id;imp=fatRedo(im,f,{guess:false,map:{...im.map,[h]:o.dataset.v},tit:{...(im.tit||{}),[h]:o.dataset.v}});setTimeout(re,0);return}
+      if(id.startsWith('dw')){imp=fatRedo(im,f,{dest:{...im.dest,[id.slice(2)]:o.dataset.v}});setTimeout(re,0);return}
+      if(id.startsWith('ig')){const g=gs[n];g.cat=o.dataset.v;im.tx.forEach(t=>{if(fatKey(t.desc)===g.key){t.cat=g.cat;t.uc=1}});gs.forEach((h,j)=>{if(h.key===g.key&&h!==g){h.cat=g.cat;const d=document.getElementById('ig'+j);d.dataset.v=g.cat;d.querySelector('.ddb span').innerHTML=o.innerHTML}});ws.forEach(w=>{const d=document.getElementById('isum-'+w);if(d)d.innerHTML=sum(w)})}
+      else if(o.dataset.v){gs.find(g=>g.id===o.dataset.v).l.forEach(t=>{t.link=t.ul=miss[n].id;t.to=miss[n].w;t.byv=0});im.lk={...(im.lk||{}),[miss[n].id]:gs.find(g=>g.id===o.dataset.v).key};setTimeout(re,0)}return}
     if(!x)return;
-    if(x.dataset.out!=null)gs[+x.dataset.out].l.forEach(t=>{t.st='skip';t.why='Você desconsiderou'});
-    else if(x.dataset.unl)im.tx.forEach(t=>{if(t.link===x.dataset.unl){t.link='';im.un={...(im.un||{}),[x.dataset.unl]:1}}});
-    else{const t=im.tx[+x.dataset.in];t.st='buy';t.why=''}re()});
+    if(x.dataset.mv!=null){const g=gs[+x.dataset.mv],to=nx(g.to);g.l.forEach(t=>{t.to=to;t.um=1});toast(g.desc+' passou para '+wn(to))}
+    else if(x.dataset.out!=null)gs[+x.dataset.out].l.forEach(t=>{t.st='skip';t.why='Você desconsiderou';t.us=1});
+    else if(x.dataset.unl)im.tx.forEach(t=>{if(t.link===x.dataset.unl){t.link=t.ul='';t.to=t.base;im.un={...(im.un||{}),[x.dataset.unl]:1}}});
+    else{const t=im.tx[+x.dataset.in];t.st='buy';t.why='';t.us=1}re()});
   document.getElementById('isave').onclick=async()=>{const bt=document.getElementById('isave');bt.disabled=true;
-    const g={...f},put=(n,v)=>{g[n]={...(f[n]||{})};if(v==null)delete g[n][k];else g[n][k]=v},old=(f.impo||{})[k];
-    clearTimeout(billT[f.id]);
-    put('impo',old||{bill:f.bills&&f.bills[k]!=null?f.bills[k]:null,extra:((f.extra||{})[k])||[]});
-    put('extra',gs.map(x=>({id:uid(),cat:x.cat,desc:x.desc,amt:x.amt,n:x.l.length,parc:x.p?x.p.join('/'):'',imp:1})));
-    const rl={};im.its.forEach(i=>rl[i.id]=r2(lt(i.id).reduce((a,t)=>a+t.amt,0)));put('real',rl);put('bills',Math.max(0,tot));
-    g.links={...(f.links||{}),...(im.lk||{})};Object.keys(im.un||{}).forEach(i=>{if(!lt(i).length)delete g.links[i]});
-    try{await db.doc('fixed/'+f.id).set(g);fixed=fixed.map(x=>x.id===g.id?g:x);imp=null;renderFixos();scrollTo(0,0);toast('Fatura de '+MF[km-1]+' salva');pxMood('feliz',1600);pxJump()}
+    const use=ws.filter(w=>!isNew(w)||im.tx.some(t=>t.to===w&&t.st!=='skip')),gid=use.length>1?uid():'';
+    const docs=use.map(w=>{const c=cds[w],g={...c},put=(n,v)=>{g[n]={...(c[n]||{})};if(v==null)delete g[n][k];else g[n][k]=v},old=(c.impo||{})[k];
+      clearTimeout(billT[c.id]);const o={...(old||{bill:c.bills&&c.bills[k]!=null?c.bills[k]:null,extra:((c.extra||{})[k])||[]})};if(gid)o.g=gid;else delete o.g;if(isNew(w))o.neu=1;put('impo',o);
+      put('extra',gs.filter(x=>x.to===w).map(x=>({id:uid(),cat:x.cat,desc:x.desc,amt:x.amt,n:x.l.length,parc:x.p?x.p.join('/'):'',imp:1})));
+      const mine=im.its.filter(i=>i.w===w),rl={};mine.forEach(i=>rl[i.id]=r2(lt(i.id).reduce((a,t)=>a+t.amt,0)));put('real',rl);put('bills',Math.max(0,fatTotal(im,w)));
+      g.links={...(c.links||{})};mine.forEach(i=>{if((im.lk||{})[i.id])g.links[i.id]=im.lk[i.id];else if((im.un||{})[i.id]&&!lt(i.id).length)delete g.links[i.id]});
+      if(im.tit)g.tit={...(c.tit||{}),...im.tit};return g});
+    if(docs.length>1)docs.forEach(g=>g.par={...(g.par||{}),...Object.fromEntries(docs.map(d=>[d.who,d.id]))});
+    try{await Promise.all(docs.map(g=>db.doc('fixed/'+g.id).set(g)));fixed=[...fixed.map(x=>docs.find(g=>g.id===x.id)||x),...docs.filter(g=>!fixed.some(x=>x.id===g.id))];if(!docs.some(g=>g.id===f.id))cardView=docs[0].id;
+      imp=null;renderFixos();scrollTo(0,0);toast('Fatura de '+MF[km-1]+(docs.length>1?' dividida e salva':' salva'));pxMood('feliz',1600);pxJump()}
     catch(e){console.error('[fatura]',e);bt.disabled=false;toast('Não consegui salvar. Tente de novo.')}}}
 function fatUndo(f,k){const o=(f.impo||{})[k];if(!o)return;const put=(n,v)=>{const m={...(f[n]||{})};if(v==null)delete m[k];else m[k]=v;f[n]=m};put('bills',o.bill);put('extra',o.extra&&o.extra.length?o.extra:null);put('real',null);put('impo',null)}
+
+/* desfaz nos dois cartões quando a fatura foi dividida; o cartão que nasceu na importação e continua vazio sai junto */
+async function fatUndoAll(f,k){const o=(f.impo||{})[k];if(!o)return;const l=o.g?fixed.filter(x=>x.impo&&x.impo[k]&&x.impo[k].g===o.g):[f],del=[];
+  l.forEach(c=>{const neu=c.impo[k].neu;clearTimeout(billT[c.id]);fatUndo(c,k);if(neu&&!(c.items||[]).length&&!['bills','extra','impo'].some(n=>Object.keys(c[n]||{}).length))del.push(c.id)});
+  fixed=fixed.filter(x=>!del.includes(x.id));if(del.includes(f.id))cardView=null;renderFixos();
+  try{await Promise.all(l.map(c=>del.includes(c.id)?db.doc('fixed/'+c.id).delete():db.doc('fixed/'+c.id).set(c)));toast('Importação desfeita')}catch(_){toast('Não consegui salvar')}}
 
 /* cofre */
 async function saveCfg(msg){try{await db.doc('config/main').set(cfg);msg&&toast(msg)}catch(_){toast('Não consegui salvar')}}
