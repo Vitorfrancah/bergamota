@@ -344,11 +344,19 @@ header.top.px8 .hero.solo{margin-left:calc(56*var(--s) + 28px);padding:8px 0 140
 .ystep svg{width:18px;height:18px}.yp svg{transform:rotate(90deg)}.yn svg{transform:rotate(-90deg)}
 .calm .nav2:not(:has(.seg)) .ystep{margin-left:-12px}
 /* cofres */
-.vault{display:flex;align-items:center;gap:28px;background:var(--soft);border-radius:22px;padding:24px 30px;margin:6px 0 22px}.vault .psafe{width:104px;height:auto;flex:none}.vault>div{min-width:0}
+.ctot{display:flex;justify-content:flex-end;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:14px 0 4px;font-size:14px;color:var(--mut)}.ctot b{font-weight:600;color:var(--ink);font-size:15px}
+.vault{display:flex;align-items:center;gap:28px;background:var(--soft);border-radius:22px;padding:24px 30px;margin:6px 0 22px}.vault .pbowl{width:120px;height:auto;flex:none}.vault>div{min-width:0}
+.cbox{all:unset;cursor:pointer;position:relative;flex:none;width:240px;border-radius:14px}.cbox:focus-visible{outline:3px solid var(--tang);outline-offset:4px}.couple{display:block;width:100%;height:auto}
+.vnames{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:17px;font-weight:700;margin-bottom:10px}.vnames .px{width:18px;height:18px}
+.vault.love{background:light-dark(#fbe6dc,#2b1d1b);padding:14px 34px 0}.vault.love>div{padding:10px 0 24px}.cbox{align-self:flex-end}
+.fh{position:absolute;left:50%;top:0;width:18px;opacity:0;animation:floath 4.5s ease-out infinite}.fh .px{display:block;width:100%;height:auto}.fh0{margin-left:-6px;width:24px}.fh1{margin-left:-34px;animation-delay:1.5s}.fh2{margin-left:22px;animation-delay:3s}
+@keyframes floath{0%{transform:translateY(24px) scale(.5);opacity:0}20%{opacity:1}70%{opacity:1}100%{transform:translateY(-22px) scale(1);opacity:0}}
+@media(min-width:900px){.calm .cduo>.sec{padding-top:28px}.cduo .vault.love{flex-direction:column;align-items:center;text-align:center;gap:0;padding:22px 18px 0}.cduo .vault.love>div{padding:0 0 34px;order:-1}.cduo .vnames{justify-content:center}.cduo .cbox{align-self:center;order:1}.cduo .vv{font-size:46px}}
+@media(prefers-reduced-motion:reduce){.fh{animation:none}.fh0{opacity:1;top:2px}}
 .vl{display:block;font-size:15px;font-weight:600;color:var(--mut)}.vv{display:block;font-size:clamp(30px,6.4vw,54px);line-height:1.1;font-weight:800;letter-spacing:-.025em;color:light-dark(#17694a,#5fce9d);font-variant-numeric:lining-nums tabular-nums}.vh{display:block;margin-top:6px;font-size:15px;color:var(--mut)}
-.rowb.vrow{grid-template-columns:44px minmax(0,1fr) auto 18px;gap:14px}.psafe.sm{width:40px;height:auto;display:block}.vbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.vname{overflow-wrap:anywhere}
-@media(max-width:360px){.vault .psafe{width:48px!important}.vault{gap:12px!important;padding:16px 14px!important}.vv{font-size:26px}.rowb.vrow .nm>span{font-size:15px}.rowb.vrow{gap:8px!important}.rowb.vrow .v{font-size:14px}.psafe.sm{width:28px!important}.rowb.vrow{grid-template-columns:28px minmax(0,1fr) auto 12px!important}}
-@media(max-width:600px){.vault{gap:16px;padding:18px}.vault .psafe{width:64px}.rowb.vrow{grid-template-columns:34px minmax(0,1fr) auto 14px;gap:10px}.psafe.sm{width:34px}}
+.rowb.vrow{grid-template-columns:56px minmax(0,1fr) auto 18px;gap:14px}.pbowl.sm{width:54px;height:auto;display:block}.vbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.vname{overflow-wrap:anywhere}
+@media(max-width:360px){.vault .pbowl{width:60px!important}.vault{gap:12px!important;padding:16px 14px!important}.vv{font-size:26px}.rowb.vrow .nm>span{font-size:15px}.rowb.vrow{gap:8px!important}.rowb.vrow .v{font-size:14px}.pbowl.sm{width:32px!important}.rowb.vrow{grid-template-columns:32px minmax(0,1fr) auto 12px!important}}
+@media(max-width:600px){.vault{gap:16px;padding:18px}.vault .pbowl{width:76px}.vault.love{flex-direction:column;align-items:center;text-align:center;gap:0;padding:14px 18px 0}.vault.love>div{padding:0 0 20px;order:-1}.vnames{justify-content:center}.cbox{width:210px;align-self:center;order:1}.vault.love .vv{margin-bottom:22px}.rowb.vrow{grid-template-columns:40px minmax(0,1fr) auto 14px;gap:10px}.pbowl.sm{width:40px}}
 /* de quem é a compra */
 .imp .ig .nm:has(.own){position:relative;padding-left:42px;min-height:40px}.imp .own{left:0;top:50%;margin-top:-15px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;border:2px solid var(--c);background:none;color:var(--ink);font:700 13px/1 inherit;font-family:inherit;position:absolute}.imp .own::after{content:'';position:absolute;inset:-8px}.imp .own:hover{background:color-mix(in srgb,var(--c) 18%,transparent)}.iwho .list{margin-top:10px}.iwho .inote{margin-top:10px}
 /* linha fechada: pausadas e quitadas */
@@ -1423,9 +1431,30 @@ async function saveCfg(msg){try{await db.doc('config/main').set(cfg);msg&&toast(
 let baseOpen=false;const burstDone=new Set();
 /* cofres separados: ficam em config/main.cofres, cada um com seus lançamentos. Não entram na meta do casal, no mês nem nos relatórios. */
 let cofView=null,cofNew=false,cofMv=false,cofEd=false,cofT='in',cofWho='ab';
-const PXSAFE=['.kkkkkkkkkkkkkkkkkk.','kcccccccccccccccccck','kclllllllllllllllcck','kclkkkkkkkkkkkkkkcck','kclkddddddddddddkcck','kclkddddkkkkddddkcyk','kclkdddkyyyykdddkcyk','kclkddkyywwyykddkcck','kclkddkywkkwykddkcck','kclkddkywkkwykddkcck','kclkddkyywwyykddkcck','kclkdddkyyyykdddkcyk','kclkddddkkkkddddkcyk','kclkddddddddddddkcck','kclkkkkkkkkkkkkkkcck','kcccccccccccccccccck','.kkkkkkkkkkkkkkkkkk.','..kkkk........kkkk..'];
-const SAFEC={a:['#f07a1a','#ffa65a','#b4530c'],b:['#1f7a55','#49a87f','#145239'],ab:['#2a6a51','#57a485','#1d4536']};
-const pxSafe=(w,cls)=>{const[c,l,d]=SAFEC[w]||SAFEC.ab,m={k:'#2a1a12',c,l,d,y:'#f6bd3c',w:'#fff3d6'};return`<svg class="px ${cls}" viewBox="0 0 20 18" shape-rendering="crispEdges" aria-hidden="true">${PXSAFE.map((l,y)=>[...l.matchAll(/(.)\1*/g)].map(g=>m[g[1]]?`<rect x="${g.index}" y="${y}" width="${g[0].length}" height="1" fill="${m[g[1]]}"/>`:'').join('')).join('')}</svg>`};
+/* casal de gatinhos sobre as moedas: o Bergamota e um gatinho cinza, sem óculos e de gravata laranja */
+const PXGREY={o:'#9aa4ae',h:'#bcc5cd',D:'#7b8590',d:'#5f6973',c:'#f4f1ec',C:'#dcd8d2',m:'#8f979f'};
+const pxPaint=(g,pal,w,h)=>g.map((l,y)=>{let o='',x=0;while(x<w){const c=l[x];let e=x+1;while(e<w&&l[e]===c)e++;const f=c&&(c[0]==='#'?c:pal[c]);if(f)o+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${f}"/>`;x=e}return o}).join('');
+function pxCouple(){
+  const W=80,H=50,g=Array.from({length:H},()=>Array(W).fill(null)),st={mood:'feliz',ex:0,ey:0,tail:0,paw:0};
+  const A=buildHead(st),B=buildHead(st).map((l,y)=>l.map(c=>y<30&&(c==='g'||c==='l'||c==='w')?'o':c==='g'?'#e8701a':c==='v'?'#b9560f':c));
+  const lay=(S,ox,mir,pal)=>S.slice(0,46).forEach((l,y)=>l.forEach((c,x)=>{if(c&&c!=='.')g[y+4][ox+(mir?55-x:x)]=pal&&pal[c]||(c[0]==='#'?c:PXPAL[c])}));
+  lay(B,24,true,PXGREY);lay(A,0,false);
+  const coin=(cx,cy)=>PX_COIN.forEach((l,y)=>l.forEach((c,x)=>{if(c!=='.'&&g[cy+y]&&cx+x<W)g[cy+y][cx+x]=PXPAL[c]}));
+  [22,30,38,46].forEach((x,i)=>coin(x+2,37-(i%2)));[12,19,26,33,40,47,54,60].forEach((x,i)=>coin(x,40+(i%2)));[4,11,18,25,32,39,46,53,60,67].forEach(x=>coin(x,42));
+  return`<svg class="px couple" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${pxPaint(g,{},W,H)}</svg>`}
+const coupleBox=()=>`<button type="button" class="cbox" id="cats2" aria-label="Fazer carinho nos gatinhos">${pxCouple()}${[0,1,2].map(i=>`<i class="fh fh${i}">${pxsvg(PX_HEART)}</i>`).join('')}</button>`;
+/* potinho de ração com moedas: quanto mais perto da meta, mais cheio */
+const BOWLC={a:['#f07a1a','#ffa65a','#b4530c'],b:['#1f7a55','#49a87f','#145239'],ab:['#6b5bd2','#9689ee','#4a3ca6']};
+function pxBowl(who,fill,cls){const W=36,H=34,g=Array.from({length:H},()=>Array(W).fill(null)),[c,l,d]=BOWLC[who]||BOWLC.ab,n=fill>0?Math.max(1,Math.min(fill<1?7:8,Math.round(fill*8))):0,K='#2a1a12';
+  // moedas, de baixo para cima; as da frente cobrem as de trás
+  [[14,12],[6,13],[22,13],[10,8],[18,8],[2,14],[26,14],[14,0]].slice(0,n).sort((a,b)=>a[1]-b[1]).forEach(([cx,cy])=>(cy?PX_COIN:PX_STAR).forEach((r,y)=>r.forEach((q,x)=>{if(q!=='.'&&g[cy+y+1])g[cy+y+1][cx+x]=PXPAL[q]})));
+  // borda oval e corpo que abre para baixo
+  for(let y=18;y<H;y++){const e=y===18?3:y<21?1:y===21?3:Math.max(0,4-Math.floor((y-21)/2.6)),x0=e,x1=W-1-e;
+    for(let x=x0;x<=x1;x++)g[y][x]=x===x0||x===x1||y===18||y===21||y===H-1?(y===18&&n&&x>4&&x<31&&g[y][x]?g[y][x]:K):y<21?(x<x0+5?'#fff3d6':l):x<x0+4?l:x>x1-4||y>H-4?d:c}
+  ['.xxx...x','xxxxx.xx','xxxxxxxx','xxxxx.xx','.xxx...x'].forEach((r,y)=>[...r].forEach((q,x)=>{if(q==='x')g[25+y][14+x]='#fff3d6'}));g[26][15]=K;
+  const top=Math.max(0,g.findIndex(r=>r.some(Boolean)));
+  return`<svg class="px ${cls}" viewBox="0 ${top} ${W} ${H-top}" shape-rendering="crispEdges" aria-hidden="true">${pxPaint(g,{},W,H)}</svg>`}
+const cofFill=c=>{const v=cofSaldo(c);return v<=0?0:c.meta?Math.min(1,v/c.meta):.7};
 const cofres=()=>cfg.cofres||[],cofSaldo=c=>r2((c.mv||[]).reduce((s,x)=>s+(+x.v||0),0)),cofPut=c=>{cfg={...cfg,cofres:cofres().map(x=>x.id===c.id?c:x)}};
 const isoHoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const cofDono=c=>c.who==='ab'?'Dos dois':'De '+pname(c.who);
@@ -1435,21 +1464,21 @@ function renderCofreUm(c){
   const sal=cofSaldo(c),pct=c.meta?Math.max(0,Math.min(100,sal/c.meta*100)):0,mv=(c.mv||[]).slice().sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:0);
   const L={in:'Guardou',out:'Retirou',adj:'Saldo atualizado',ini:'Saldo inicial'};
   app.innerHTML=head(c.meta&&sal>=c.meta?'feliz':'ok',`<button type="button" class="back" id="vback"><span aria-hidden="true">‹</span> Cofre</button><div class="lbl">${esc(cofDono(c))}</div><div class="big vname">${esc(c.name)}</div>`,
-   c.meta?(sal>=c.meta?'Meta deste cofre batida!':'Faltam '+R(c.meta-sal)+' para a meta deste cofre.'):'Este cofre é separado. Ele não entra na meta do casal.')+
+   c.meta?(sal>=c.meta?'Meta deste potinho batida!':'Faltam '+R(c.meta-sal)+' para a meta deste potinho.'):'Este potinho é separado. Ele não entra na meta do casal.')+
   `<main class="wrap calm cofs">
-  <section class="sec goal"><div class="vault">${pxSafe(c.who,'psafe')}<div><span class="vl">Saldo atual</span><b class="vv">${R(sal)}</b></div></div>
+  <section class="sec goal"><div class="vault">${pxBowl(c.who,cofFill(c),'pbowl')}<div><span class="vl">Saldo atual</span><b class="vv">${R(sal)}</b></div></div>
    ${c.meta?`<div class="split big2" aria-hidden="true"><i style="width:${pct}%;background:${pcol(c.who)}"></i></div><div class="gfoot"><span><b>${Math.floor(pct)}%</b> de ${R(c.meta)}</span><span>${sal>=c.meta?'Meta alcançada':'Faltam <b>'+R(c.meta-sal)+'</b>'}</span></div>`:''}
    <div class="vbtns"><button type="button" class="btn g" data-mt="in">Guardar</button><button type="button" class="btn l" data-mt="out">Retirar</button><button type="button" class="btn link" data-mt="adj">Atualizar saldo</button></div></section>
   <section class="sec"><div class="sh"><h2>Histórico</h2></div>${mv.length?`<div class="list">${mv.map(x=>`<div class="row plain"><div class="nm"><span>${esc(x.nt||L[x.t]||'Guardou')}</span><small>${x.d.split('-').reverse().join('/')}${x.nt?' · '+L[x.t]:''}</small></div><button type="button" class="x" data-vd="${esc(x.id)}" aria-label="Excluir ${esc(x.nt||L[x.t])} de ${R(x.v)}">${I.trash}</button><span class="v ${x.v<0?'neg':'pos'}">${x.v>0?'+':''}${R(x.v)}</span></div>`).join('')}</div>`:'<p class="empty">Nada guardado ainda.</p>'}</section>
-  <section class="sec"><button type="button" class="btn link quiet" id="vedit">Editar ou excluir este cofre</button></section>
+  <section class="sec"><button type="button" class="btn link quiet" id="vedit">Editar ou excluir este potinho</button></section>
   ${modal('mvm',cofT==='in'?'Guardar':cofT==='out'?'Retirar':'Atualizar saldo',`<form class="add" id="fvm" style="border-top:0;padding-top:0"><div><label for="vma">${cofT==='adj'?'Saldo de hoje':'Valor'}</label>${money('vma',0,cofT==='adj'?'Saldo de hoje':'Valor')}</div>
    <div><label for="vmd">Data</label><input class="txt" id="vmd" type="date" value="${isoHoje()}" required></div>
    <div class="full"><label for="vmn">Observação</label><input class="txt" id="vmn" maxlength="60" autocomplete="off" placeholder="Opcional"></div>
    ${cofT==='adj'?`<p class="note full">Hoje está em ${R(sal)}. Coloque quanto tem de verdade, com os rendimentos, e eu lanço só a diferença.</p>`:''}
    <div class="fbtns"><button class="btn g">Salvar</button><button type="button" class="btn link" id="vmc">Cancelar</button></div></form>`,cofMv)}
-  ${modal('mve','Editar cofre',`<form class="add" id="fve" style="border-top:0;padding-top:0"><div class="full"><label for="ven">Nome</label><input class="txt" id="ven" value="${esc(c.name)}" maxlength="40" autocomplete="off"></div>${cofWhoSeg()}
-   <div class="full"><label for="vem">Meta deste cofre (opcional)</label>${money('vem',c.meta||0,'Meta deste cofre')}</div>
-   <div class="fbtns"><button class="btn g">Salvar alterações</button><button type="button" class="btn link" id="vec">Cancelar</button></div><div class="full mfoot"><button type="button" class="btn link del" id="vdel">Excluir cofre</button></div></form>`,cofEd)}</main>`;
+  ${modal('mve','Editar potinho',`<form class="add" id="fve" style="border-top:0;padding-top:0"><div class="full"><label for="ven">Nome</label><input class="txt" id="ven" value="${esc(c.name)}" maxlength="40" autocomplete="off"></div>${cofWhoSeg()}
+   <div class="full"><label for="vem">Meta deste potinho (opcional)</label>${money('vem',c.meta||0,'Meta deste potinho')}</div>
+   <div class="fbtns"><button class="btn g">Salvar alterações</button><button type="button" class="btn link" id="vec">Cancelar</button></div><div class="full mfoot"><button type="button" class="btn link del" id="vdel">Excluir potinho</button></div></form>`,cofEd)}</main>`;
   const $=i=>document.getElementById(i);
   $('vback').onclick=()=>{cofView=null;cofMv=cofEd=false;renderCofre();scrollTo(0,0)};
   app.querySelectorAll('[data-mt]').forEach(b=>b.addEventListener('click',()=>{cofT=b.dataset.mt;cofMv=true;renderCofre();$('vma').focus()}));
@@ -1458,10 +1487,10 @@ function renderCofreUm(c){
   $('vedit').onclick=()=>{cofEd=true;cofWho=c.who;renderCofre();$('ven').focus()};cofWhoBind();
   $('fvm').addEventListener('submit',e=>{e.preventDefault();const raw=$('vma').value,v=parse(raw),d=$('vmd').value;
     if(cofT==='adj'?!/\d/.test(raw):!v){toast('Informe o valor');return}if(!d){toast('Informe a data');return}
-    if(cofT==='out'&&v>sal+.004){toast('Só tem '+R(sal)+' neste cofre');return}
+    if(cofT==='out'&&v>sal+.004){toast('Só tem '+R(sal)+' neste potinho');return}
     const dv=cofT==='adj'?r2(v-sal):cofT==='out'?-v:v;if(!dv){toast('O saldo já é esse');return}
-    cofPut({...c,mv:[...(c.mv||[]),{id:uid(),d,t:cofT,v:dv,nt:$('vmn').value.trim()}]});cofMv=false;renderCofre();saveCfg(cofT==='in'?'Guardado em '+c.name:cofT==='out'?'Retirado de '+c.name:'Saldo atualizado');if(dv>0){pxMood('feliz',1600);pxJump()}});
-  $('fve').addEventListener('submit',e=>{e.preventDefault();const n=$('ven').value.trim();if(!n){toast('Dê um nome ao cofre');return}cofPut({...c,name:n,who:cofWho,meta:parse($('vem').value)});cofEd=false;renderCofre();saveCfg('Cofre salvo')});
+    cofPut({...c,mv:[...(c.mv||[]),{id:uid(),d,t:cofT,v:dv,nt:$('vmn').value.trim()}]});cofMv=false;renderCofre();if(dv>0&&!reduce){const q=app.querySelector('.pbowl').getBoundingClientRect();pxFx(PX_COIN,'coin',4,q.left+scrollX,q.top+scrollY-6,q.width-20,40)}saveCfg(cofT==='in'?'Guardado em '+c.name:cofT==='out'?'Retirado de '+c.name:'Saldo atualizado');if(dv>0){pxMood('feliz',1600);pxJump()}});
+  $('fve').addEventListener('submit',e=>{e.preventDefault();const n=$('ven').value.trim();if(!n){toast('Dê um nome ao potinho');return}cofPut({...c,name:n,who:cofWho,meta:parse($('vem').value)});cofEd=false;renderCofre();saveCfg('Potinho salvo')});
   $('vdel').onclick=()=>{const b=$('vdel');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Toque de novo para excluir com o histórico';return}cfg={...cfg,cofres:cofres().filter(x=>x.id!==c.id)};cofView=null;cofEd=false;renderCofre();scrollTo(0,0);saveCfg('Excluído: '+c.name)};
   app.querySelectorAll('[data-vd]').forEach(b=>b.addEventListener('click',()=>{if(!b.classList.contains('sure')){b.classList.add('sure');toast('Toque de novo para excluir');return}cofPut({...c,mv:c.mv.filter(x=>x.id!==b.dataset.vd)});renderCofre();saveCfg('Lançamento excluído')}));
 }
@@ -1487,19 +1516,20 @@ function renderCofre(){
   const per=q=>`<span><i style="background:${pcol(q)}"></i>${esc(pname(q))} <b>${R(q==='a'?sa:sb)}</b></span>`;
   const setLink=t=>`<a class="btn link quiet" href="#ajustes">${t}</a>`;
   const hoje=curK(),atual=k===hoje,base=cfg.base||[];
-  const vrow=c=>{const v=cofSaldo(c),p=c.meta?Math.max(0,Math.min(100,v/c.meta*100)):0;return`<button type="button" class="rowb vrow" data-cof="${esc(c.id)}">${pxSafe(c.who,'psafe sm')}<span class="nm"><span>${esc(c.name)}</span><small>${esc(cofDono(c))}${c.meta?' · '+Math.floor(p)+'% de '+R(c.meta):''}</small>${c.meta?`<span class="prog" aria-hidden="true"><i style="width:${p}%;background:${pcol(c.who)}"></i></span>`:''}</span><span class="v">${R(v)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
+  const vrow=c=>{const v=cofSaldo(c),p=c.meta?Math.max(0,Math.min(100,v/c.meta*100)):0;return`<button type="button" class="rowb vrow" data-cof="${esc(c.id)}">${pxBowl(c.who,cofFill(c),'pbowl sm')}<span class="nm"><span>${esc(c.name)}</span><small>${esc(cofDono(c))}${c.meta?' · '+Math.floor(p)+'% de '+R(c.meta):''}</small>${c.meta?`<span class="prog" aria-hidden="true"><i style="width:${p}%;background:${pcol(c.who)}"></i></span>`:''}</span><span class="v">${R(v)}</span><span class="go" aria-hidden="true">${I.chev}</span></button>`};
   app.innerHTML=head(meta.amt&&tot>=meta.amt||over?'feliz':'ok',(meta.amt?`<div class="lbl">Meta: ${esc(meta.name||'nosso cofre')}</div><div class="big">${Math.floor(pct)}%</div>
    <p class="hsub"><span>de ${R(meta.amt)}</span>${hit?'<span>Meta do mês batida</span>':''}</p>`:`<div class="lbl">Cofre principal</div><div class="big">${R(tot)}</div>`),line)+
-  `<main class="wrap calm cofs">${calmBar()}
+  `<main class="wrap calm cofs">${calmBar()}<div class="cols2 even cduo">
   <section class="sec goal">
    <div class="sh"><h2>Cofre principal</h2>${meta.name?`<small>${esc(meta.name)}</small>`:''}</div>
-   <div class="vault">${pxSafe('ab','psafe')}<div><span class="vl">${atual?'Saldo atual':'Saldo até '+MF[mon]+' de '+year}</span><b class="vv">${R(tot)}</b>${atual?'':`<span class="vh">Saldo atual ${R(cofre(hoje))}</span>`}</div></div>
+   <div class="vault love">${coupleBox()}<div><span class="vnames">${esc(cfg.a)} ${pxsvg(PX_HEART)} ${esc(cfg.b)}</span><span class="vl">${atual?'Saldo atual':'Saldo até '+MF[mon]+' de '+year}</span><b class="vv">${R(tot)}</b>${atual?'':`<span class="vh">Saldo atual ${R(cofre(hoje))}</span>`}</div></div>
    ${meta.amt?`${road}
     <div class="gfoot"><span>${tot>=meta.amt?'Meta alcançada':'Faltam <b>'+R(falta)+'</b>'+(pace&&falta?', uns '+Math.ceil(falta/pace)+' meses no ritmo atual':'')}</span>${sm?`<span class="key"><i></i>Guardado em ${MF[mon]}</span>`:''}</div>`:setLink('Definir meta em Nós')}
   </section>
-  <section class="sec"><div class="sh"><h2>Outros cofres</h2><small>fora da meta do casal</small></div>
-   ${cofres().length?`<div class="list">${cofres().map(vrow).join('')}</div>`:'<p class="empty">Reserva, aposentadoria, um sonho só seu. Cada cofre tem o próprio saldo.</p>'}
-   <button type="button" class="addb" id="vnew"><span>+</span>Novo cofre</button></section>
+  <section class="sec"><div class="sh"><h2>Potinhos</h2><small>fora da meta do casal</small></div>
+   ${cofres().length?`<div class="list">${cofres().map(vrow).join('')}</div>`:'<p class="empty">Reserva, aposentadoria, um sonho só seu. Cada potinho tem o próprio saldo.</p>'}
+   <button type="button" class="addb" id="vnew"><span>+</span>Novo potinho</button></section></div>
+  ${cofres().length?`<p class="ctot"><span>Total guardado, somando os potinhos</span><b>${R(r2(cofre(hoje)+cofres().reduce((t,c)=>t+cofSaldo(c),0)))}</b></p>`:''}
   <section class="sec month ${over?'over':''}">
    <div class="sh"><h2>Guardado em ${MF[mon]}</h2><small>no cofre principal</small></div>
    ${mensal?`<div class="gnum sm"><b>${R(sm)}</b><span>de ${R(mensal)}</span>${over?`<span class="ostar" tabindex="0" role="img" aria-label="Passaram ${R(over)} da meta do mês" data-tip="Passaram ${R(over)} da meta do mês">${PX_STAR_S}</span>`:''}</div>
@@ -1510,21 +1540,22 @@ function renderCofre(){
   </section>
   <section class="sec"><div class="sh"><h2>Guardado mês a mês</h2>${mensal?`<small>meta ${R(mensal)} por mês</small>`:''}</div>
    <div class="mcols">${mcols}</div>${mensal?'':setLink('Definir meta mensal em Nós')}</section>
-  ${modal('mvn','Novo cofre',`<form class="add" id="fvn" style="border-top:0;padding-top:0"><div class="full"><label for="vnn">Nome</label><input class="txt" id="vnn" maxlength="40" autocomplete="off" placeholder="Ex.: Minha reserva"></div>${cofWhoSeg()}
+  ${modal('mvn','Novo potinho',`<form class="add" id="fvn" style="border-top:0;padding-top:0"><div class="full"><label for="vnn">Nome</label><input class="txt" id="vnn" maxlength="40" autocomplete="off" placeholder="Ex.: Minha reserva"></div>${cofWhoSeg()}
    ${base.length?`<div class="full"><span class="fl">De onde vem o saldo</span>${dd('vnb',[['','Digitar o valor'],...base.map(b=>[b.id,'Tirar do principal: '+b.name+' · '+R(b.amt)])],'','De onde vem o saldo')}</div>`:''}
    <div class="full" id="vnaw"><label for="vna">Quanto já tem guardado</label>${money('vna',0,'Quanto já tem guardado')}</div>
    <p class="note full" id="vnt" hidden>Esse valor sai do cofre principal e passa a contar só aqui.</p>
-   <div class="full"><label for="vnm">Meta deste cofre (opcional)</label>${money('vnm',0,'Meta deste cofre')}</div>
-   <div class="fbtns"><button class="btn g">Criar cofre</button><button type="button" class="btn link" id="vnc">Cancelar</button></div></form>`,cofNew)}
+   <div class="full"><label for="vnm">Meta deste potinho (opcional)</label>${money('vnm',0,'Meta deste potinho')}</div>
+   <div class="fbtns"><button class="btn g">Criar potinho</button><button type="button" class="btn link" id="vnc">Cancelar</button></div></form>`,cofNew)}
   </main>`;
   const $=i=>document.getElementById(i);
   app.querySelectorAll('[data-cof]').forEach(b=>b.addEventListener('click',()=>{cofView=b.dataset.cof;renderCofre();scrollTo(0,0)}));
+  $('cats2').onclick=()=>{const q=$('cats2').getBoundingClientRect();if(!reduce)pxFx(PX_HEART,'star',7,q.left+scrollX,q.top+scrollY+q.height*.1,q.width-20,0);pxMood('feliz',1600);pxJump()};
   $('vnew').onclick=()=>{cofNew=true;cofWho=pv||'ab';renderCofre();$('vnn').focus()};
   closers.mvn=()=>{cofNew=false;renderCofre();$('vnew').focus({preventScroll:true})};$('vnc').onclick=()=>closers.mvn();cofWhoBind();
   const vb=$('vnb');if(vb)vb.addEventListener('click',e=>{const o=e.target.closest('[role=option]');if(!o)return;const b=base.find(x=>x.id===o.dataset.v);$('vnaw').hidden=!!b;$('vnt').hidden=!b;if(b&&!$('vnn').value.trim())$('vnn').value=b.name});
-  $('fvn').addEventListener('submit',e=>{e.preventDefault();const b=vb&&base.find(x=>x.id===ddv('vnb')),n=$('vnn').value.trim(),v=b?+b.amt||0:parse($('vna').value);if(!n){toast('Dê um nome ao cofre');return}
+  $('fvn').addEventListener('submit',e=>{e.preventDefault();const b=vb&&base.find(x=>x.id===ddv('vnb')),n=$('vnn').value.trim(),v=b?+b.amt||0:parse($('vna').value);if(!n){toast('Dê um nome ao potinho');return}
     const c={id:uid(),name:n,who:cofWho,meta:parse($('vnm').value),mv:v?[{id:uid(),d:isoHoje(),t:'ini',v,nt:''}]:[]};
-    cfg={...cfg,cofres:[...cofres(),c],base:b?base.filter(x=>x.id!==b.id):base};cofNew=false;renderCofre();saveCfg('Cofre criado: '+n);pxMood('feliz',1600);pxJump()});
+    cfg={...cfg,cofres:[...cofres(),c],base:b?base.filter(x=>x.id!==b.id):base};cofNew=false;renderCofre();saveCfg('Potinho criado: '+n);pxMood('feliz',1600);pxJump()});
   if(over&&!burstDone.has(k)){burstDone.add(k);burst(document.getElementById('catbox'))}
   bindBar();
 }
